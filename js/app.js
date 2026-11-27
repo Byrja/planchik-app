@@ -542,7 +542,7 @@
     else if (hour >= 12 && hour < 18) greeting = 'Добрый день';
     else if (hour >= 18 && hour < 23) greeting = 'Добрый вечер';
     else greeting = 'Доброй ночи';
-    return profileName ? `${greeting}, ${profileName}` : greeting;
+    return profileName ? `${greeting}, ${profileName}` : 'Добро пожаловать';
   }
 
   function renderHomeHeader() {

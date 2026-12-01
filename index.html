@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0a1a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0f0c12" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="dark">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
   <!-- PWA -->
-  <link rel="manifest" href="manifest.json?v=3.210">
+  <link rel="manifest" href="manifest.json?v=3.212">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" sizes="152x152" href="img/apple-touch-icon-152.png">
   <link rel="apple-touch-icon" sizes="120x120" href="img/apple-touch-icon-120.png">
   <link rel="apple-touch-icon" sizes="76x76" href="img/apple-touch-icon-76.png">
-  <link rel="mask-icon" href="img/icon-192.svg" color="#d4af37">
+  <link rel="mask-icon" href="img/icon-192.svg" color="#bda06f">
 
   <!-- Open Graph / Telegram preview -->
   <meta property="og:title" content="Гадалка — Mini App астролога">
@@ -35,11 +35,12 @@
   <title>Гадалка</title>
 
   <!-- Telegram WebApp SDK -->
-  <script defer src="js/vendor/telegram-web-app.js?v=3.210"></script>
+  <script defer src="js/vendor/telegram-web-app.js?v=3.212"></script>
 
-  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.210">
+  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.212">
 
-  <link rel="stylesheet" href="css/styles.css?v=3.210">
+  <link rel="stylesheet" href="css/styles.css?v=3.212">
+  <link rel="stylesheet" href="css/editorial-polish.css?v=3.212">
 
   <link rel="icon" type="image/svg+xml" href="img/icon-192.svg">
   <link rel="shortcut icon" href="img/icon-192.svg">
@@ -50,35 +51,24 @@
   <div class="starfield" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- ─── Onboarding: action-first first-run funnel ─ -->
+  <!-- ─── Onboarding: one clear promise, one clear action ─ -->
   <div id="onboarding" class="onboarding" hidden aria-modal="true" role="dialog" aria-labelledby="onbTitle">
-    <button class="onb-skip" type="button" aria-label="Пропустить">Пропустить</button>
+    <button class="onb-skip" type="button" aria-label="Пропустить знакомство">Уже была здесь</button>
     <div class="onb-step" data-step="1">
-      <div class="onb-illust" aria-hidden="true">🃏</div>
-      <p class="onb-kicker">первый шаг</p>
-      <h2 class="onb-title" id="onbTitle">Открой карту дня</h2>
-      <p class="onb-text">Один знак на сегодня: настроение, совет и красивая сторис-карточка, если захочешь поделиться.</p>
-      <button class="onb-action btn btn-gold" type="button" data-onb-action="daily">Открыть карту дня</button>
-    </div>
-    <div class="onb-step" data-step="2" hidden>
-      <div class="onb-illust" aria-hidden="true">🔮</div>
-      <p class="onb-kicker">главный сценарий</p>
-      <h2 class="onb-title">Задай вопрос Гадалке</h2>
-      <p class="onb-text">Любовь, деньги, выбор — напиши вопрос своими словами, а расклад и колода подберутся внутри Mini App.</p>
-      <button class="onb-action btn btn-gold" type="button" data-onb-action="ask">Задать вопрос</button>
-    </div>
-    <div class="onb-step" data-step="3" hidden>
-      <div class="onb-illust" aria-hidden="true">🌘</div>
-      <p class="onb-kicker">глубокие разборы</p>
-      <h2 class="onb-title">Сонник и Мана</h2>
-      <p class="onb-text">Сонник, AI-расшифровки и совместимость используют ману. Начни с короткого сна или пополни баланс Stars.</p>
-      <button class="onb-action btn btn-gold" type="button" data-onb-action="dream">Попробовать сонник</button>
-    </div>
-    <div class="onb-nav">
-      <div class="onb-dots" aria-hidden="true">
-        <span class="dot is-active"></span><span class="dot"></span><span class="dot"></span>
+      <div class="onb-illust" aria-hidden="true">
+        <svg viewBox="0 0 220 300" role="presentation">
+          <rect x="18" y="18" width="184" height="264" rx="24" class="onb-card-edge"/>
+          <path d="M110 65c28 17 42 46 32 72-9 24-31 38-54 35 18-11 28-31 24-51-4-22-21-38-42-43 13-13 25-18 40-13Z" class="onb-moon"/>
+          <circle cx="151" cy="79" r="3" class="onb-star"/>
+          <circle cx="62" cy="151" r="2" class="onb-star onb-star-muted"/>
+          <path d="M110 199v41M89 220h42M96 206l14-14 14 14" class="onb-sigil"/>
+        </svg>
       </div>
-      <button class="onb-next btn" type="button">Далее →</button>
+      <p class="onb-kicker">Гадалка</p>
+      <h2 class="onb-title" id="onbTitle">Один знак.<br>И немного ясности.</h2>
+      <p class="onb-text">Открой карту дня или задай вопрос, который не выходит из головы.</p>
+      <button class="onb-action btn btn-gold" type="button" data-onb-action="daily">Открыть карту дня</button>
+      <p class="onb-note">Первая карта уже ждёт внутри</p>
     </div>
   </div>
 
@@ -100,7 +90,7 @@
           <h1 class="app-title">Гадалка</h1>
         </div>
         <button type="button" class="app-user" id="userChip" aria-label="Профиль">
-          <span id="userAvatar">⚜</span>
+          <span id="userAvatar" aria-hidden="true">✦</span>
         </button>
       </div>
     </header>
@@ -141,7 +131,7 @@
         <span id="dailyCardTeaserGlyph">✦</span>
       </div>
       <div class="daily-card-teaser-copy">
-        <p class="daily-card-teaser-kicker">Карта дня уже выпала</p>
+        <p class="daily-card-teaser-kicker">Карта дня</p>
         <h2 id="dailyCardTeaserTitle">Сегодняшний знак</h2>
         <p class="daily-card-teaser-meaning" id="dailyCardTeaserMeaning">Стабильная карта на сегодня появится через мгновение.</p>
         <button type="button" class="daily-card-teaser-btn" id="dailyCardDeepBtn">Глубинный разбор →</button>
@@ -150,12 +140,12 @@
 
     <section class="home-primary" aria-label="Главные действия">
       <button type="button" class="home-primary-btn home-primary-main" id="homeAskBtn">
-        <span>🔮</span><strong>Задать вопрос Гадалке</strong><small>любовь, деньги, выбор — расклад подберётся сам</small>
+      <span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a8 8 0 1 0 8 8c0-4.4-3.6-8-8-8Z"/><path d="M8.8 12.4c1.7 1.4 4.7 1.4 6.4 0M12 16v5M9 21h6"/></svg></span><strong>Задать вопрос</strong><small>Расклад подберётся под твою ситуацию</small>
       </button>
       <div class="home-primary-row">
-        <button type="button" class="home-primary-btn" id="homeLoveBtn"><span>❤️</span><strong>Любовь</strong><small>что чувствует, вернётся ли, что мешает</small></button>
-        <button type="button" class="home-primary-btn" id="homeDayBtn"><span>🌙</span><strong>Мой день</strong><small>карта дня и вечерняя отметка</small></button>
-        <button type="button" class="home-primary-btn" id="homeDreamBtn"><span>🌘</span><strong>Сонник</strong><small>что значит сон — 4/9 маны</small></button>
+      <button type="button" class="home-primary-btn" id="homeLoveBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 9.2c0 5-8.5 10-8.5 10s-8.5-5-8.5-10A4.7 4.7 0 0 1 12 6.3a4.7 4.7 0 0 1 8.5 2.9Z"/></svg></span><strong>Про любовь</strong><small>Чувства и следующий шаг</small></button>
+      <button type="button" class="home-primary-btn" id="homeDayBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.5 15.8A8 8 0 0 1 8.2 5.5 8 8 0 1 0 18.5 15.8Z"/></svg></span><strong>Мой день</strong><small>Вернуться к карте</small></button>
+      <button type="button" class="home-primary-btn" id="homeDreamBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/><path d="m17 4 .5 1.4L19 6l-1.5.6L17 8l-.5-1.4L15 6l1.5-.6L17 4Z"/></svg></span><strong>Сонник</strong><small>Разобрать сон</small></button>
       </div>
     </section>
 
@@ -187,7 +177,7 @@
     </section>
 
     <button type="button" class="home-mana-card" id="homeManaCard" aria-label="Открыть магазин маны">
-      <span class="home-mana-orb" aria-hidden="true">⭐</span>
+      <span class="home-mana-orb" aria-hidden="true">✦</span>
       <span class="home-mana-copy">
         <strong>Мана / Stars</strong>
         <small id="homeManaMeta">загружаю баланс…</small>
@@ -347,7 +337,7 @@
       <div class="dream-result" id="dreamResult" hidden></div>
     </section>
 
-    <details id="dailyJournalDisclosure" class="daily-journal-disclosure"><summary>Мой дневник · заметки и мана</summary></details>
+    <details id="dailyJournalDisclosure" class="daily-journal-disclosure"><summary>Заметки к карте</summary></details>
     <!-- ─── HERO CARD: сегодняшний расклад ─────────────── -->
     <section class="hero-card" id="heroCard" aria-labelledby="heroTitle">
       <button type="button" id="dailyClose" class="btn btn-ghost">← Назад</button>
@@ -804,7 +794,7 @@
         <!-- FOOTER -->
         <footer class="arc-site-footer">
           <p>Гадалка · Гадания на картах · Telegram Mini App</p>
-          <p style="margin-top:6px;font-size:11px;">v3.209 · карты не принимают решения за вас</p>
+          <p style="margin-top:6px;font-size:11px;">Карты не принимают решения за вас</p>
         </footer>
 
       </div>
@@ -812,8 +802,8 @@
 
     <!-- ─── FOOTER ─────────────────────────────────────── -->
     <footer class="app-footer">
-      <p>Гадалка · Telegram Mini App</p>
-      <p class="app-footer-meta">v3.209 · запущено <span id="loadedAt">—</span></p>
+      <p>Карты помогают услышать себя — решение остаётся за тобой.</p>
+      <p class="app-footer-meta" hidden>запущено <span id="loadedAt">—</span></p>
     </footer>
 
   </div>
@@ -821,12 +811,12 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="js/data.js?v=3.210"></script>
-  <script defer src="js/tarot.js?v=3.210"></script>
-  <script defer src="js/biorhythm.js?v=3.210"></script>
-  <script defer src="js/chart.js?v=3.210"></script>
-  <script defer src="js/api-auth.js?v=3.210"></script>
-  <script defer src="js/app.js?v=3.210"></script>
+  <script defer src="js/data.js?v=3.212"></script>
+  <script defer src="js/tarot.js?v=3.212"></script>
+  <script defer src="js/biorhythm.js?v=3.212"></script>
+  <script defer src="js/chart.js?v=3.212"></script>
+  <script defer src="js/api-auth.js?v=3.212"></script>
+  <script defer src="js/app.js?v=3.212"></script>
 
   <!-- BOTTOM TAB BAR — sticky навигация как в нативном приложении -->
   <nav class="bottom-tabs" id="bottomTabs" aria-label="Основная навигация">

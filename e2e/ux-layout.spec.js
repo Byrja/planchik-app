@@ -51,3 +51,33 @@ test('bottom navigation exposes an accessible current page and safe-area padding
   expect(safe.viewport).not.toContain('user-scalable=no');
   expect(safe.navPadding).toBeGreaterThanOrEqual(0);
 });
+
+test('compact profile keeps its actions touchable through tools, balance and journal', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  await page.locator('[data-tab="profile"]').click();
+
+  const profile = page.locator('#panelProfile');
+  await expect(profile).toBeVisible();
+  expect((await profile.boundingBox()).height).toBeLessThan(560);
+
+  const fieldRows = await page.locator('#profileFields > .profile-field').evaluateAll(fields => (
+    fields.slice(0, 2).map(field => field.getBoundingClientRect().y)
+  ));
+  expect(Math.abs(fieldRows[0] - fieldRows[1])).toBeLessThan(2);
+  for (const button of await page.locator('#panelProfile .profile-actions .btn:not([hidden])').all()) {
+    const box = await button.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  const tools = page.locator('#screen-profile #homeTools');
+  await tools.locator('summary').click();
+  await expect(tools).toHaveAttribute('open', '');
+  await expect(tools.locator('.quick-grid')).toBeVisible();
+
+  await tools.locator('#tileStars').click();
+  await expect(page.locator('#screen-stars')).toBeVisible();
+  await page.locator('[data-tab="history"]').click();
+  await expect(page.locator('#screen-history')).toBeVisible();
+});

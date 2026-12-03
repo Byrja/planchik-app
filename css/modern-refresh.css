@@ -1,4 +1,4 @@
-/* Гадалка 3.214 — Modern Mystic Editorial
+/* Гадалка 3.215 — Modern Mystic Editorial
    Final visual layer: one shell, one surface language, restrained atmosphere. */
 
 :root {
@@ -398,6 +398,140 @@ select:focus,
 .stars-balance-card strong { color: var(--ink); font-size: 22px; }
 .mana-price-grid strong { color: var(--gold-2); }
 .stars-pack-row { min-height: 58px; }
+
+/* Profile 3.215: compact identity card and calm personal dashboard. */
+#screen-profile { padding-top: 2px; }
+#screen-profile > #panelProfile {
+  margin: 0 0 12px;
+  padding: 16px;
+  border-radius: 22px;
+  background: linear-gradient(150deg, rgba(255,255,255,.018), transparent 42%), rgba(20,16,24,.96);
+}
+#panelProfile .panel-header { margin-bottom: 12px; padding-bottom: 10px; }
+#panelProfile .panel-title { font-size: 22px; }
+#panelProfile .panel-close {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+#panelProfile .profile-content { gap: 10px; }
+#panelProfile .profile-hint {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  text-align: left;
+}
+#panelProfile .profile-hint svg { width: 28px; height: 28px; margin: 0; }
+#panelProfile .profile-hint p { margin: 0; color: var(--ink-dim); font-size: 12.5px; line-height: 1.38; }
+#profileFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+#profileFields > .profile-field,
+#profileFields > .profile-astro-status,
+#profileFields > .profile-sync-warning { margin: 0; min-width: 0; }
+#profileFields > .profile-field:last-child,
+#profileFields > .profile-astro-status,
+#profileFields > .profile-sync-warning { grid-column: 1 / -1; }
+#profileFields > .profile-field {
+  display: flex;
+  min-height: 60px;
+  padding: 10px 12px;
+  border-color: var(--line);
+  border-radius: var(--r-md);
+  background: rgba(255,255,255,.032);
+}
+#profileFields .profile-field label { margin-bottom: 5px; font-size: 9px; line-height: 1; }
+#profileFields .profile-value {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+#profileFields .profile-value.empty { color: var(--ink-mute); font: 500 13px/1.2 var(--sans); }
+#profileFields:has(input) { grid-template-columns: 1fr; }
+#profileFields .profile-field input { min-height: 46px; padding: 10px 11px; }
+#panelProfile .profile-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+#panelProfile .profile-actions .btn {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 9px 10px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+#panelProfile #btnProfileSave:not([hidden]) { grid-column: 1 / -1; grid-row: 1; }
+
+#screen-profile #profileFeatures { display: grid; gap: 12px; margin: 0; }
+#profileFeatures > * { margin: 0; }
+#profileFeatures .today-wow { gap: 10px; padding: 14px; border-radius: 18px; }
+#profileFeatures .today-wow-orb { width: 48px; height: 48px; }
+#profileFeatures .today-wow-actions { gap: 7px; margin-top: 10px; }
+#profileFeatures .today-wow-btn { min-height: 48px; padding: 8px 6px; }
+#profileFeatures .home-profile-state { padding: 14px; border-radius: 18px; }
+#profileFeatures .home-profile-state-orb { width: 38px; height: 38px; }
+#profileFeatures .home-profile-state h2 { font-size: 20px; }
+#profileFeatures .home-profile-state-text { margin-top: 7px; line-height: 1.4; }
+#profileFeatures .home-profile-badges { margin-top: 9px; }
+#profileFeatures .home-profile-state-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+#profileFeatures .home-profile-state-actions .btn { min-height: 48px; padding: 10px; }
+#profileFeatures .moon-card {
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+  border-color: var(--line-gold);
+  border-radius: 18px;
+  background: radial-gradient(circle at 8% 30%, rgba(200,170,121,.12), transparent 30%), rgba(26,21,33,.95);
+  box-shadow: none;
+}
+#profileFeatures .moon-card::after { opacity: .3; }
+#profileFeatures .moon-orb { width: 56px; height: 56px; font-size: 32px; box-shadow: 0 8px 20px rgba(0,0,0,.24); }
+#profileFeatures .moon-card-title { margin-block: 2px 4px; font-size: 20px; }
+#profileFeatures .moon-card-advice { font-size: 13px; line-height: 1.35; }
+#profileFeatures .moon-card-meta { margin-top: 5px; font-size: 11px; }
+#profileFeatures .moon-card-actions {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 8px;
+}
+#profileFeatures .moon-card-actions .btn {
+  display: inline-flex;
+  grid-column: auto;
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 10px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+#profileFeatures .home-more { border-radius: 18px; }
+#profileFeatures .home-more > summary { min-height: 62px; padding-block: 11px; }
+
+@media (max-width: 359px) {
+  #profileFields { grid-template-columns: 1fr; }
+  #profileFields > .profile-field:last-child { grid-column: auto; }
+}
 
 .history-panel { min-height: min(470px, calc(100dvh - 170px)); }
 .history-modal { background: rgba(5,4,7,.54); }

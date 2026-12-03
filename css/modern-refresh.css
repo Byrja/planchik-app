@@ -1,0 +1,464 @@
+/* Гадалка 3.214 — Modern Mystic Editorial
+   Final visual layer: one shell, one surface language, restrained atmosphere. */
+
+:root {
+  color-scheme: dark;
+  --bg: #0c0a10;
+  --bg-1: #0c0a10;
+  --bg-2: #141017;
+  --bg-3: #1a151e;
+  --ink: #f5f0e9;
+  --ink-dim: #c9c0bd;
+  --ink-mute: #8f858b;
+  --gold: #c8aa79;
+  --gold-2: #e2cda7;
+  --gold-soft: rgba(200, 170, 121, .09);
+  --violet: #8c7898;
+  --line: rgba(245, 240, 233, .09);
+  --line-strong: rgba(245, 240, 233, .15);
+  --line-gold: rgba(200, 170, 121, .27);
+  --surface: rgba(24, 19, 28, .94);
+  --surface-raised: rgba(30, 24, 34, .96);
+  --surface-soft: rgba(255, 255, 255, .035);
+  --panel-bg: var(--surface);
+  --panel-border: var(--line);
+  --bg-glass: rgba(14, 11, 17, .92);
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+  --shadow-deep: 0 22px 54px rgba(0, 0, 0, .28);
+  --shadow-soft: 0 12px 32px rgba(0, 0, 0, .18);
+  --page-gutter: clamp(16px, 4.8vw, 22px);
+}
+
+html {
+  min-height: 100%;
+  background: var(--bg);
+  overscroll-behavior-y: none;
+}
+
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(90% 48% at 50% -12%, rgba(128, 83, 106, .14), transparent 68%),
+    linear-gradient(180deg, #0d0a11 0%, #0c0a10 48%, #0b0910 100%);
+  background-attachment: scroll;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 15% 72%, rgba(91, 67, 101, .055), transparent 100%),
+    radial-gradient(38% 28% at 86% 22%, rgba(164, 125, 98, .04), transparent 100%);
+}
+
+.starfield {
+  opacity: .13;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(to bottom, #000 0, rgba(0,0,0,.65) 36%, transparent 82%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, rgba(0,0,0,.65) 36%, transparent 82%);
+}
+.grain { opacity: .012; mix-blend-mode: soft-light; }
+
+.app {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 520px);
+  max-width: 520px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px)
+    calc(var(--page-gutter) + env(safe-area-inset-right, 0px))
+    calc(112px + env(safe-area-inset-bottom, 0px))
+    calc(var(--page-gutter) + env(safe-area-inset-left, 0px));
+  background: transparent;
+}
+
+.app.has-bottom-tabs {
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+}
+
+.screen-root,
+.screen-root > .arc-portal,
+.screen-root > .panel {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+}
+
+/* Typography: editorial where it adds character, sans for controls and data. */
+.app-title,
+.panel-title,
+.daily-card-teaser h2,
+.arc-panel-title,
+.arc-card-glyph-name,
+.history-modal-title {
+  color: var(--ink);
+  letter-spacing: -.025em;
+}
+.app-eyebrow,
+.panel-eyebrow,
+.quick-tile-eyebrow,
+.arc-field label,
+.profile-field label {
+  color: var(--ink-mute);
+  font-weight: 650;
+  letter-spacing: .11em;
+}
+
+/* Shared surfaces. */
+.panel,
+.daily-card-teaser,
+.home-more,
+.today-wow,
+.home-profile-state,
+.daily-journal,
+.arc-panel,
+.arc-site-footer,
+.referral-mana-card,
+.profile-sync-warning,
+.profile-astro-status,
+.history-modal-content {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.panel {
+  margin-bottom: 14px;
+  padding: 18px;
+  border-radius: var(--r-xl);
+}
+.panel-header { margin-bottom: 18px; }
+.panel-title { font-size: 24px; line-height: 1.05; }
+.panel-close {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  color: var(--ink-mute);
+}
+.panel-close:hover,
+.panel-close:focus-visible { background: rgba(255,255,255,.06); color: var(--ink); }
+
+.btn,
+.arc-button,
+.quick-tile,
+.bottom-tab,
+.panel-close,
+.arc-chip,
+.arc-variant-chip,
+.arc-spread-tab,
+.stars-pack-row {
+  -webkit-tap-highlight-color: transparent;
+}
+.btn {
+  min-height: 50px;
+  padding: 12px 17px;
+  border-radius: 14px;
+  font-weight: 680;
+  letter-spacing: -.012em;
+  box-shadow: none;
+}
+.btn-primary,
+.btn-gold,
+.arc-btn-primary {
+  border: 1px solid #d9bf92;
+  background: #d9bf92;
+  color: #1b1517;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .2);
+}
+.btn-primary:hover,
+.btn-gold:hover,
+.arc-btn-primary:hover { background: #e2cca6; border-color: #e2cca6; }
+.btn-ghost,
+.arc-btn-ghost {
+  border: 1px solid var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--ink-dim);
+}
+
+input,
+textarea,
+select,
+.profile-field input,
+.arc-field textarea {
+  border: 1px solid var(--line-strong);
+  background: rgba(8, 7, 11, .38);
+  color: var(--ink);
+  border-radius: 14px;
+  box-shadow: none;
+}
+input:focus,
+textarea:focus,
+select:focus,
+.profile-field input:focus,
+.arc-field textarea:focus {
+  outline: none;
+  border-color: rgba(218, 191, 145, .64);
+  box-shadow: 0 0 0 3px rgba(200, 170, 121, .1);
+}
+
+/* First run: full-bleed editorial intro, no nested page feeling. */
+#onboarding {
+  isolation: isolate;
+  justify-content: flex-start;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) 24px calc(env(safe-area-inset-bottom, 0px) + 26px);
+  background:
+    radial-gradient(68% 42% at 50% 20%, rgba(134, 83, 108, .18), transparent 72%),
+    linear-gradient(180deg, #100c14 0%, #0c0a10 100%);
+}
+#onboarding::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.012), transparent);
+}
+.onb-skip {
+  min-height: 44px;
+  padding: 8px 0 8px 16px;
+  color: var(--ink-mute);
+  font-size: 13px;
+}
+#onboarding .onb-step {
+  width: min(100%, 390px);
+  margin: 0 auto;
+  padding: 4px 0 2vh;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#onboarding .onb-illust {
+  width: min(34vw, 138px);
+  height: auto;
+  margin: 0 auto clamp(22px, 4.6vh, 38px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 22px 38px rgba(0,0,0,.3));
+}
+#onboarding .onb-illust svg { width: 100%; height: auto; }
+.onb-card-edge { fill: rgba(23,18,27,.82); stroke: rgba(226,205,167,.34); }
+.onb-title { font-size: clamp(37px, 10.1vw, 50px); line-height: .98; }
+.onb-text { max-width: 320px; color: #aaa1a4; }
+.onb-action { width: min(100%, 330px); min-height: 54px; }
+
+/* Calm masthead and hero. */
+.app-header { margin-bottom: 22px; }
+.app-title { font-size: clamp(32px, 8.4vw, 40px); line-height: .98; }
+.app-user {
+  width: 44px;
+  height: 44px;
+  border-color: var(--line);
+  background: var(--surface-soft);
+  color: var(--gold-2);
+}
+.daily-card-teaser {
+  min-height: 176px;
+  border-radius: 24px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.025), transparent 50%),
+    var(--surface);
+}
+.daily-card-teaser::before { opacity: .55; }
+.daily-card-teaser-art { border-color: var(--line-gold); background: #0d0a10; }
+.daily-card-teaser-copy { color: var(--ink-dim); }
+
+.home-primary-main {
+  min-height: 78px;
+  border-color: var(--line-gold);
+  background: linear-gradient(135deg, rgba(200,170,121,.11), rgba(255,255,255,.025));
+}
+.home-primary-row .home-primary-btn,
+.quick-tile {
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  box-shadow: none;
+}
+.home-primary-btn:active,
+.quick-tile:active { background: rgba(255,255,255,.065); }
+.home-action-icon,
+.quick-tile-ico {
+  border: 1px solid rgba(200,170,121,.17);
+  background: rgba(200,170,121,.075);
+  color: var(--gold-2);
+  box-shadow: none;
+}
+.home-mana-card {
+  border-color: var(--line);
+  background: rgba(255,255,255,.026);
+}
+.home-more,
+.today-wow,
+.home-profile-state,
+.daily-journal { border-radius: 20px; box-shadow: none; }
+.today-wow::before,
+.home-profile-state::before,
+.quick-tile::after { opacity: .22; }
+
+/* Divination portal inherits the app shell instead of becoming another site. */
+.arc-portal {
+  --bg: transparent;
+  --bg-1: transparent;
+  --bg-2: var(--surface);
+  --bg-3: var(--surface-soft);
+  --ink: #f5f0e9;
+  --ink-dim: #c9c0bd;
+  --ink-mute: #8f858b;
+  --gold: #c8aa79;
+  --gold-2: #e2cda7;
+  --line: rgba(245,240,233,.09);
+  --line-gold: rgba(200,170,121,.27);
+  color: var(--ink);
+  background: transparent;
+  background-image: none;
+}
+.arc-shell { max-width: none; padding: 0; }
+.arc-site-header {
+  margin-bottom: 18px;
+  padding: 2px 0 14px;
+  border-bottom-color: var(--line);
+}
+.arc-brand { font-size: 20px; }
+.arc-brand-mark { width: 34px; height: 34px; background: var(--gold-soft); }
+.arc-crumbs { font-size: 11px; }
+.arc-hero { padding: 8px 0 24px; }
+.arc-hero h1 { font-size: clamp(34px, 9.2vw, 50px); }
+.arc-main { gap: 14px; }
+.arc-panel {
+  padding: 18px;
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-soft);
+}
+.arc-panel-title { font-size: 24px; }
+.arc-deck-chips { gap: 8px; margin-bottom: 18px; }
+.arc-chip,
+.arc-variant-chip,
+.arc-spread-tab {
+  border-color: var(--line);
+  background: var(--surface-soft);
+  box-shadow: none;
+}
+.arc-chip.is-active,
+.arc-variant-chip.is-active {
+  border-color: var(--line-gold);
+  background: var(--gold-soft);
+  box-shadow: none;
+}
+.arc-spread-tab.is-active {
+  border-color: #d9bf92;
+  background: #d9bf92;
+  color: #1b1517;
+  box-shadow: none;
+}
+.arc-spread-tabs-wrap::after { background: linear-gradient(90deg, transparent, var(--surface)); }
+.arc-stage::before { opacity: .42; filter: saturate(.55); }
+.arc-card-face { border-color: var(--line-gold); box-shadow: 0 18px 48px -20px rgba(0,0,0,.78); }
+.arc-card-back { background: linear-gradient(180deg, #17121c, #0e0b12); }
+.arc-site-footer { background: rgba(255,255,255,.02); }
+
+/* Profile, history and balance use data-dense but quiet cards. */
+.profile-content { gap: 12px; }
+.profile-fields,
+.stars-balance-card,
+.mana-price-grid div,
+.stars-pack-row,
+.bio-empty,
+.forecast-empty,
+.profile-hint,
+.profile-astro-badge {
+  border-color: var(--line);
+  background: var(--surface-soft);
+}
+.profile-field label { font-size: 10px; }
+.profile-field input { min-height: 48px; }
+.profile-astro-status { background: rgba(255,255,255,.025); box-shadow: none; }
+.referral-mana-card {
+  background:
+    radial-gradient(circle at 8% 0%, rgba(200,170,121,.1), transparent 42%),
+    var(--surface);
+  box-shadow: none;
+}
+.referral-mana-orb { background: var(--gold-soft); box-shadow: inset 0 0 0 1px var(--line-gold); }
+.stars-panel { border-color: var(--line); }
+.stars-balance-grid { gap: 8px; }
+.stars-balance-card strong { color: var(--ink); font-size: 22px; }
+.mana-price-grid strong { color: var(--gold-2); }
+.stars-pack-row { min-height: 58px; }
+
+.history-panel { min-height: min(470px, calc(100dvh - 170px)); }
+.history-modal { background: rgba(5,4,7,.54); }
+.history-modal-backdrop { background: rgba(5,4,7,.74); }
+.history-modal-content { background: #141017; }
+
+/* Floating navigation is the stable visual anchor on every screen. */
+.bottom-tabs {
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  width: auto;
+  max-width: 496px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(18,14,21,.92);
+  box-shadow: 0 18px 52px rgba(0,0,0,.46);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+  backdrop-filter: blur(18px) saturate(115%);
+}
+.bottom-tab {
+  min-height: 52px;
+  border-radius: 15px;
+  color: var(--ink-mute);
+  font-size: 10px;
+  font-weight: 600;
+}
+.bottom-tab svg { opacity: .78; }
+.bottom-tab.is-active {
+  background: rgba(200,170,121,.09);
+  color: var(--gold-2);
+}
+.bottom-tab.is-active svg { opacity: 1; }
+
+.toast {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(24,19,28,.96);
+  color: var(--ink);
+  box-shadow: var(--shadow-deep);
+}
+
+@media (max-width: 380px) {
+  :root { --page-gutter: 14px; }
+  .app { padding-top: calc(env(safe-area-inset-top, 0px) + 14px); }
+  .panel, .arc-panel { padding: 15px; border-radius: 21px; }
+  .daily-card-teaser { grid-template-columns: 88px 1fr; gap: 14px; padding: 15px; }
+  .home-primary-row .home-primary-btn { padding-inline: 8px; }
+  .arc-spread-tab { padding-inline: 11px; }
+  .stars-balance-grid { grid-template-columns: repeat(3, 1fr); }
+  .stars-balance-card { padding-inline: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

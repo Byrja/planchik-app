@@ -83,7 +83,10 @@
       link.href = `css/arc-styles.css${APP_ASSET_VERSION ? `?v=${encodeURIComponent(APP_ASSET_VERSION)}` : ''}`;
       link.onload = resolve;
       link.onerror = () => { link.remove(); reject(new Error('asset_load_failed:css/arc-styles.css')); };
-      document.head.appendChild(link);
+      // Keep the portal's legacy bundle before the final product-wide visual
+      // layer so Cards inherits the same shell and tokens as every other tab.
+      const finalVisualLayer = document.querySelector('link[data-modern-refresh]');
+      document.head.insertBefore(link, finalVisualLayer || null);
     });
   }
   function loadScript(src) {
@@ -146,17 +149,14 @@
     try {
       tg.ready();
       tg.expand();
-      const tp = tg.themeParams || {};
-      const set = (k, v) => { if (v) document.documentElement.style.setProperty(k, v); };
-      set('--bg',       tp.bg_color            || '#0b0a1a');
-      set('--ink',      tp.text_color          || '#f4f0e6');
-      set('--ink-dim',  tp.hint_color          || null);
-      set('--bg-2',     tp.secondary_bg_color  || null);
-      set('--gold',     tp.button_color        || null);
-      set('--gold-2',   tp.link_color          || tp.button_color || null);
-      // Header/background — синхронизация с нативной оболочкой Telegram
-      try { tg.setHeaderColor(tp.secondary_bg_color || tp.bg_color || '#0b0a1a'); } catch (_) {}
-      try { tg.setBackgroundColor(tp.bg_color || '#0b0a1a'); } catch (_) {}
+      // The product has a deliberate dark editorial palette. Telegram's user
+      // theme may be light or highly saturated, so mapping it into product
+      // tokens creates visible seams between the native shell and app screens.
+      // Keep Telegram chrome in sync with the app instead of recolouring UI.
+      const shellColor = '#0c0a10';
+      try { tg.setHeaderColor(shellColor); } catch (_) {}
+      try { tg.setBackgroundColor(shellColor); } catch (_) {}
+      try { tg.setBottomBarColor(shellColor); } catch (_) {}
     } catch (e) { /* noop */ }
   }
 

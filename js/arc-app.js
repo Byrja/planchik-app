@@ -27,6 +27,14 @@
     window.addEventListener('unhandledrejection', (e) => _showErr(e.reason || e));
   }
 
+  function trackArc(event, properties, dedupeId) {
+    try {
+      if (window.GadalkaApi && typeof window.GadalkaApi.track === 'function') {
+        window.GadalkaApi.track(event, properties || {}, dedupeId);
+      }
+    } catch (_) { /* telemetry must never break a reading */ }
+  }
+
   // ── Колода и источники ────────────────────────────────────
   const DECKS = {
     tarot:    { label: 'Таро',          deck: () => window.DECK_TAROT,     hint: 'Старшие + Младшие Арканы' },
@@ -1015,6 +1023,8 @@ ${reading.detail}
   async function shareResult() {
     const text = buildShareText();
     if (!text) return;
+    const shareId = `tarot-share-${crypto.randomUUID()}`;
+    trackArc('share.started', { feature: 'tarot', spread: state.spread }, `share-start:${shareId}`);
     const tg = window.TelegramApp && window.TelegramApp.tg;
     const btn = r$('#ctaShare');
     const oldText = btn ? btn.textContent : '';
@@ -1029,6 +1039,7 @@ ${reading.detail}
             text: text.slice(0, 2048),
             widget_link: { url: 'https://t.me/astro_byrbot', name: 'Открыть Гадалку' },
           });
+          trackArc('share.dispatched', { feature: 'tarot', channel: 'telegram_story' }, `share-dispatched:${shareId}`);
           flashToast('Открываю публикацию сторис');
           return;
         }
@@ -1039,14 +1050,29 @@ ${reading.detail}
       }
     }
     if (tg && tg.openTelegramLink) {
-      flashToast('Выбери чат для отправки');
-      const url = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/astro_byrbot') + '&text=' + encodeURIComponent(text);
-      tg.openTelegramLink(url);
+      try {
+        flashToast('Выбери чат для отправки');
+        const url = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/astro_byrbot') + '&text=' + encodeURIComponent(text);
+        tg.openTelegramLink(url);
+        trackArc('share.dispatched', { feature: 'tarot', channel: 'telegram_chat' }, `share-dispatched:${shareId}`);
+      } catch (_) {
+        trackArc('share.failed', { feature: 'tarot', channel: 'telegram_chat', reason: 'dispatch_error' }, `share-failed:${shareId}`);
+      }
     } else if (navigator.share) {
-      navigator.share({ title: 'Гадание — Гадалка', text }).catch(()=>{});
+      navigator.share({ title: 'Гадание — Гадалка', text })
+        .then(() => trackArc('share.completed', { feature: 'tarot', channel: 'native' }, `share-completed:${shareId}`))
+        .catch((e) => trackArc('share.failed', {
+          feature: 'tarot', channel: 'native', reason: e && e.name === 'AbortError' ? 'cancelled' : 'share_error',
+        }, `share-failed:${shareId}`));
     } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(() => flashToast('Скопировано в буфер'));
+      navigator.clipboard.writeText(text).then(() => {
+        trackArc('share.completed', { feature: 'tarot', channel: 'clipboard' }, `share-completed:${shareId}`);
+        flashToast('Скопировано в буфер');
+      }).catch(() => trackArc('share.failed', {
+        feature: 'tarot', channel: 'clipboard', reason: 'clipboard_error',
+      }, `share-failed:${shareId}`));
     } else {
+      trackArc('share.failed', { feature: 'tarot', channel: 'unavailable', reason: 'share_unavailable' }, `share-failed:${shareId}`);
       flashToast('Шаринг недоступен');
     }
   }
@@ -1654,12 +1680,21 @@ ${reading.detail}
     }
     const t = templateSpread();
     const count = state.deck === 'all' ? 5 : t.count;
+    if (!state.historyRequestId) state.historyRequestId = `tarot-${crypto.randomUUID()}`;
+    trackArc('reading.started', {
+      feature: 'tarot', spread: state.spread, deck: state.deck,
+      cardCount: count, hasQuestion: Boolean(state.question), paid: false,
+    }, `reading-start:${state.historyRequestId}`);
     state.cards = drawN(count);
     state.lastEntryId = null;
     // Render the local result immediately; history persistence must not block the
     // paid-action affordances or leave the user staring at the deck preview.
     renderCards();
     renderInterpretation();
+    trackArc('reading.completed', {
+      feature: 'tarot', spread: state.spread, deck: state.deck,
+      cardCount: state.cards.length, paid: false,
+    }, `reading-complete:${state.historyRequestId}`);
 
     const stage = r$('#arcStage');
     if (stage) stage.classList.add('is-lit');
@@ -1676,7 +1711,6 @@ ${reading.detail}
         suit: c.suit,
       }));
       // One draw is one logical history action; retries must not duplicate it.
-      if (!state.historyRequestId) state.historyRequestId = `tarot-${crypto.randomUUID()}`;
       const res = await GadalkaApi.fetch('/api/history?initData=' + encodeURIComponent(initData), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -2043,6 +2077,10 @@ ${reading.detail}
     }
     // увеличить счётчик сразу (optimistic), откатим при ошибке
     consumeTarotBalance();
+    const readingId = `tarot-ai-${crypto.randomUUID()}`;
+    trackArc('reading.started', {
+      feature: 'tarot_ai', spread: state.spread, paid: true,
+    }, `reading-start:${readingId}`);
 
     try {
       const initData = getInitData();
@@ -2065,6 +2103,12 @@ ${reading.detail}
       if (!res.ok || !data.ok) {
         // откатить счётчик
         rollbackTarotBalance();
+        trackArc('reading.failed', {
+          feature: 'tarot_ai',
+          reason: data?.error === 'insufficient_mana' || data?.error === 'rate_limited'
+            ? data.error : 'service_error',
+          paid: true,
+        }, `reading-failed:${readingId}`);
         if (data?.error === 'rate_limited' || data?.error === 'insufficient_mana') {
           updateManaBalance(data);
           if (body) {
@@ -2087,6 +2131,10 @@ ${reading.detail}
         return;
       }
       updateManaBalance(data);
+      trackArc('reading.completed', {
+        feature: 'tarot_ai', spread: state.spread, paid: true,
+        manaCost: Number(data.manaCost) || 0,
+      }, `reading-complete:${readingId}`);
       // сохранить в кэш + история
       try { localStorage.setItem(key, data.interpretation); } catch (e) {}
       // записать interpretation в backend history если есть lastEntryId
@@ -2104,6 +2152,9 @@ ${reading.detail}
       renderAiButton();
     } catch (e) {
       rollbackTarotBalance();
+      trackArc('reading.failed', {
+        feature: 'tarot_ai', reason: 'network_error', paid: true,
+      }, `reading-failed:${readingId}`);
       if (body) body.innerHTML = '<div class="arc-ai-error">Нет связи с гадалкой. Попробуйте позже.</div>';
       card.classList.remove('is-loading');
     }

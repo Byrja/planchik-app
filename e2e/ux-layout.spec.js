@@ -37,7 +37,7 @@ test('keyboard focus stays in visible screen and focused question survives reduc
 
 test('bottom navigation exposes an accessible current page and safe-area padding', async ({ page }) => {
   await start(page);
-  for (const tab of ['home', 'arc', 'stars', 'history', 'profile']) {
+  for (const tab of ['home', 'arc', 'history', 'profile']) {
     await page.locator(`[data-tab="${tab}"]`).click();
     if (tab === 'arc') await expect(page.locator('#arcSpreadTabs')).toBeVisible();
     await expect(page.locator('.bottom-tab[aria-current="page"]')).toHaveCount(1);

@@ -8,6 +8,7 @@ function loadApi(nativeFetch, initData = '', extras = {}) {
   const file = path.resolve(__dirname, '../js/api-auth.js');
   const context = {
     URL,
+    URLSearchParams,
     Headers,
     Request,
     location: { origin: 'https://astro.burlab-api.site' },
@@ -57,6 +58,55 @@ test('does not invent an auth header for a browser demo session', async () => {
   await api.fetch('/api/arc/daily?days=30');
   assert.equal(captured.url, '/api/arc/daily?days=30');
   assert.equal(captured.init.headers.has('Authorization'), false);
+});
+
+test('authenticated analytics carries Telegram identity and stable session metadata', async () => {
+  let captured;
+  let sequence = 0;
+  const api = loadApi(async (url, init) => {
+    captured = { url, init };
+    return new Response('{}', { status: 200 });
+  }, 'signed=analytics', {
+    crypto: { randomUUID: () => `analytics-${++sequence}` },
+    location: { origin: 'https://astro.burlab-api.site', search: '?utm_source=owned-channel' },
+  });
+
+  api.track('app.open', { path: '/' }, 'open-1');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(captured.url, '/api/analytics/events');
+  assert.equal(captured.init.headers.get('Authorization'), 'tma signed=analytics');
+  assert.equal(captured.init.headers.get('x-analytics-source'), 'owned-channel');
+  assert.equal(captured.init.headers.get('x-analytics-session'), api.sessionId());
+  assert.deepEqual(JSON.parse(captured.init.body), { event: 'app.open', properties: { path: '/' }, dedupeId: 'open-1' });
+});
+
+test('analytics session remains stable when WebView sessionStorage is unavailable', () => {
+  let sequence = 0;
+  const api = loadApi(async () => new Response('{}'), '', {
+    crypto: { randomUUID: () => `memory-${++sequence}` },
+    sessionStorage: {
+      getItem: () => { throw new Error('storage blocked'); },
+      setItem: () => { throw new Error('storage blocked'); },
+    },
+  });
+
+  assert.equal(api.sessionId(), 'memory-1');
+  assert.equal(api.sessionId(), 'memory-1');
+});
+
+test('launch attribution matches Telegram router parameter forms', () => {
+  const fromQuery = loadApi(async () => new Response('{}'), '', {
+    location: { origin: 'https://astro.burlab-api.site', search: '?tgWebAppStartParam=partner_launch' },
+  });
+  assert.equal(fromQuery.launchParam(), 'partner_launch');
+  assert.equal(fromQuery.sourceId(), 'partner_launch');
+
+  const fromTelegram = loadApi(async () => new Response('{}'), '', {
+    location: { origin: 'https://astro.burlab-api.site', search: '?startapp=url_launch' },
+    Telegram: { WebApp: { initData: '', initDataUnsafe: { start_param: 'telegram_launch' } } },
+  });
+  assert.equal(fromTelegram.launchParam(), 'telegram_launch');
+  assert.equal(fromTelegram.sourceId(), 'telegram_launch');
 });
 
 test('paid fetch retains one ID across ambiguous retries and clears it after success', async () => {

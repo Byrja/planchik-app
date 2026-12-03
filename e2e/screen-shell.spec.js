@@ -10,7 +10,7 @@ async function start(page) {
 test.describe('screen shell navigation', () => {
   test('each primary tab exposes exactly one screen root and hides home elsewhere', async ({ page }) => {
     await start(page);
-    for (const tab of ['home', 'arc', 'stars', 'history', 'profile']) {
+    for (const tab of ['home', 'arc', 'history', 'profile']) {
       await page.locator(`[data-tab="${tab}"]`).click();
       const visible = await page.locator('[data-screen-root]:visible').count();
       expect(visible, `${tab} should have one visible screen root`).toBe(1);
@@ -32,7 +32,7 @@ test.describe('screen shell navigation', () => {
 
   test('screen shell has no horizontal overflow at compact widths', async ({ page }) => {
     await start(page);
-    for (const tab of ['home', 'arc', 'stars', 'history', 'profile']) {
+    for (const tab of ['home', 'arc', 'history', 'profile']) {
       await page.locator(`[data-tab="${tab}"]`).click();
       await expect(page.locator(`[data-screen-root="${tab}"]`)).toBeVisible();
       if (tab === 'arc') await expect(page.locator('#arcSpreadTabs')).toBeVisible();

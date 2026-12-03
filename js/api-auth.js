@@ -2,6 +2,7 @@
   'use strict';
 
   const pendingPaidRequests = new Map();
+  let inMemoryAnalyticsSession = '';
 
   function telegramInitData() {
     const webApp = global.Telegram && global.Telegram.WebApp;
@@ -14,20 +15,36 @@
       : `web-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
   }
 
+  function launchParam() {
+    const webApp = global.Telegram && global.Telegram.WebApp;
+    const unsafe = webApp && webApp.initDataUnsafe && webApp.initDataUnsafe.start_param;
+    if (typeof unsafe === 'string' && unsafe.trim()) return unsafe.trim().slice(0, 120);
+    try {
+      const params = new URLSearchParams(global.location && global.location.search || '');
+      return (params.get('startapp') || params.get('tgWebAppStartParam') || params.get('start_param') || '').trim().slice(0, 120);
+    } catch (_) { return ''; }
+  }
+
   function analyticsSource() {
     try {
       const params = new URLSearchParams(global.location && global.location.search || '');
-      return (params.get('source') || params.get('src') || params.get('utm_source') || params.get('startapp') || 'direct').slice(0, 120);
-    } catch (_) { return 'direct'; }
+      const explicit = params.get('source') || params.get('src') || params.get('utm_source');
+      return (explicit || launchParam() || 'direct').trim().slice(0, 120) || 'direct';
+    } catch (_) { return launchParam() || 'direct'; }
   }
 
   function analyticsSession() {
     const key = 'gadalka:analytics-session';
     try {
       const stored = global.sessionStorage && global.sessionStorage.getItem(key);
-      if (stored) return stored;
+      if (stored) {
+        inMemoryAnalyticsSession = stored;
+        return stored;
+      }
     } catch (_) { /* restricted WebView storage */ }
+    if (inMemoryAnalyticsSession) return inMemoryAnalyticsSession;
     const id = newRequestId();
+    inMemoryAnalyticsSession = id;
     try { if (global.sessionStorage) global.sessionStorage.setItem(key, id); } catch (_) { /* memory fallback */ }
     return id;
   }
@@ -39,10 +56,14 @@
   }
 
   function track(event, properties, dedupeId) {
-    const body = JSON.stringify({ event, properties: properties || {}, dedupeId: dedupeId || undefined });
-    const headers = analyticsHeaders(new Headers({ 'content-type': 'application/json' }));
-    const request = global.fetch('/api/analytics/events', { method: 'POST', headers, body, keepalive: true });
-    if (request && typeof request.catch === 'function') request.catch(() => {});
+    try {
+      const body = JSON.stringify({ event, properties: properties || {}, dedupeId: dedupeId || undefined });
+      const headers = analyticsHeaders(new Headers({ 'content-type': 'application/json' }));
+      const initData = telegramInitData();
+      if (initData) headers.set('Authorization', `tma ${initData}`);
+      const request = global.fetch('/api/analytics/events', { method: 'POST', headers, body, keepalive: true });
+      if (request && typeof request.catch === 'function') request.catch(() => {});
+    } catch (_) { /* analytics must never affect UX */ }
   }
 
   function sanitizeRequest(input, initDataOverride) {
@@ -152,5 +173,6 @@
     track,
     sessionId: analyticsSession,
     sourceId: analyticsSource,
+    launchParam,
   });
 })(typeof window !== 'undefined' ? window : globalThis);

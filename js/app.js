@@ -22,10 +22,13 @@
   const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
   window.TelegramApp = { tg };
 
-  function trackUi(event, properties) {
-    try { if (window.GadalkaApi && typeof window.GadalkaApi.track === 'function') window.GadalkaApi.track(event, properties); } catch (_) { /* analytics must never affect UX */ }
+  function trackUi(event, properties, dedupeId) {
+    try { if (window.GadalkaApi && typeof window.GadalkaApi.track === 'function') window.GadalkaApi.track(event, properties, dedupeId); } catch (_) { /* analytics must never affect UX */ }
   }
-  trackUi('app.open', { path: window.location.pathname });
+  const analyticsSessionId = window.GadalkaApi && typeof window.GadalkaApi.sessionId === 'function'
+    ? window.GadalkaApi.sessionId()
+    : '';
+  trackUi('app.open', { path: window.location.pathname }, analyticsSessionId ? `app-open:${analyticsSessionId}` : undefined);
   document.addEventListener('click', (event) => {
     const target = event.target && event.target.closest ? event.target.closest('button, a, [role="button"]') : null;
     if (!target) return;
@@ -602,6 +605,9 @@
   }
 
   function getWebAppStartParam() {
+    if (window.GadalkaApi && typeof window.GadalkaApi.launchParam === 'function') {
+      return window.GadalkaApi.launchParam();
+    }
     const unsafeParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
     if (unsafeParam) return unsafeParam;
 
@@ -2416,10 +2422,18 @@
         </div>
       </div>`;
 
+    const readingId = `chart-ai-${crypto.randomUUID()}`;
+    trackUi('reading.started', { feature: 'chart_ai', paid: true }, `reading-start:${readingId}`);
     try {
       const res = await GadalkaApi.paidFetch('/api/chart/interpret?initData=' + encodeURIComponent(initData), { method: 'POST' });
       const data = await res.json().catch(() => ({ ok: false, error: 'bad_response' }));
       if (!res.ok || !data.ok) {
+        trackUi('reading.failed', {
+          feature: 'chart_ai',
+          reason: data.error === 'insufficient_mana' || data.error === 'rate_limited'
+            ? data.error : 'service_error',
+          paid: true,
+        }, `reading-failed:${readingId}`);
         updateManaBalance(data);
         state.chartAi.remaining = typeof data.remaining === 'number' ? data.remaining : (state.aiBalance.chart_interpret?.remaining ?? CHART_AI_LIMIT);
         if (data.error === 'rate_limited' || state.chartAi.remaining === 0) {
@@ -2439,12 +2453,19 @@
         return;
       }
       updateManaBalance(data);
+      trackUi('reading.completed', {
+        feature: 'chart_ai', paid: true,
+        manaCost: Number(data.manaCost) || 0, cached: Boolean(data.cached),
+      }, `reading-complete:${readingId}`);
       state.chartAi.loaded = true;
       state.chartAi.interpretation = data.interpretation;
       state.chartAi.remaining = typeof data.remaining === 'number' ? data.remaining : (state.aiBalance.chart_interpret?.remaining ?? CHART_AI_LIMIT);
       state.chartAi.cached = !!data.cached;
       renderChartAiButton();
     } catch (e) {
+      trackUi('reading.failed', {
+        feature: 'chart_ai', reason: 'network_error', paid: true,
+      }, `reading-failed:${readingId}`);
       state.chartAi.error = 'Ошибка сети: ' + (e && e.message ? e.message : String(e));
       renderChartAiError();
     }
@@ -2626,19 +2647,43 @@
   async function shareDreambookResult(result) {
     const text = buildDreamShareText(result);
     const shareUrl = 'https://t.me/astro_byrbot';
+    const shareId = `dream-share-${crypto.randomUUID()}`;
+    trackUi('share.started', { feature: 'dreambook', mode: result?.mode || 'short' }, `share-start:${shareId}`);
     if (tg && tg.openTelegramLink) {
       try {
         tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(shareUrl) + '&text=' + encodeURIComponent(text));
+        trackUi('share.dispatched', { feature: 'dreambook', channel: 'telegram_chat' }, `share-dispatched:${shareId}`);
         haptic('light');
         return;
       } catch (_) {}
     }
     if (navigator.share) {
-      try { await navigator.share({ title: 'Сонник — Гадалка', text, url: shareUrl }); haptic('light'); return; }
-      catch (e) { if (e && e.name === 'AbortError') return; }
+      try {
+        await navigator.share({ title: 'Сонник — Гадалка', text, url: shareUrl });
+        trackUi('share.completed', { feature: 'dreambook', channel: 'native' }, `share-completed:${shareId}`);
+        haptic('light');
+        return;
+      }
+      catch (e) {
+        if (e && e.name === 'AbortError') {
+          trackUi('share.failed', { feature: 'dreambook', channel: 'native', reason: 'cancelled' }, `share-failed:${shareId}`);
+          return;
+        }
+      }
     }
-    try { await navigator.clipboard.writeText(text + '\n' + shareUrl); flashToast('Текст для подруги скопирован'); }
-    catch (_) { try { window.prompt('Скопируйте трактовку:', text); } catch (_) {} }
+    try {
+      await navigator.clipboard.writeText(text + '\n' + shareUrl);
+      trackUi('share.completed', { feature: 'dreambook', channel: 'clipboard' }, `share-completed:${shareId}`);
+      flashToast('Текст для подруги скопирован');
+    }
+    catch (_) {
+      try {
+        window.prompt('Скопируйте трактовку:', text);
+        trackUi('share.dispatched', { feature: 'dreambook', channel: 'manual_prompt' }, `share-dispatched:${shareId}`);
+      } catch (_) {
+        trackUi('share.failed', { feature: 'dreambook', channel: 'unavailable', reason: 'share_unavailable' }, `share-failed:${shareId}`);
+      }
+    }
   }
 
   function renderDreambookResult(out, result) {
@@ -2685,6 +2730,8 @@
     out.classList.remove('is-error');
     out.textContent = 'Гадалка листает сонник…';
     if (btn) btn.disabled = true;
+    const readingId = `dream-${crypto.randomUUID()}`;
+    trackUi('reading.started', { feature: 'dreambook', mode, paid: true }, `reading-start:${readingId}`);
     try {
       const res = await GadalkaApi.paidFetch('/api/dreambook/interpret?initData=' + encodeURIComponent(initData), {
         method: 'POST',
@@ -2694,6 +2741,9 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
         if (data.error === 'insufficient_mana') {
+          trackUi('reading.failed', {
+            feature: 'dreambook', mode, reason: 'insufficient_mana', paid: true,
+          }, `reading-failed:${readingId}`);
           updateManaBalance(data);
           out.innerHTML = `<div class="ai-limit-box"><p>${escapeHtml(data.message || 'Недостаточно маны.')}</p><button type="button" class="btn btn-gold" data-stars-topup>Пополнить ману</button></div>`;
           const top = out.querySelector('[data-stars-topup]');
@@ -2703,6 +2753,10 @@
         throw new Error(data.message || data.error || 'dreambook_failed');
       }
       updateManaBalance(data);
+      trackUi('reading.completed', {
+        feature: 'dreambook', mode, paid: true,
+        manaCost: Number(data.manaCost) || 0, historyCreated: Boolean(data.history_id),
+      }, `reading-complete:${readingId}`);
       renderDreambookResult(out, {
         dream: text,
         mood,
@@ -2713,6 +2767,9 @@
       });
       haptic('success');
     } catch (e) {
+      trackUi('reading.failed', {
+        feature: 'dreambook', mode, reason: 'service_or_network_error', paid: true,
+      }, `reading-failed:${readingId}`);
       out.classList.add('is-error');
       out.textContent = 'Не удалось разобрать сон. Мана вернётся, если списание уже было.';
       haptic('error');

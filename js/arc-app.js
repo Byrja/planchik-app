@@ -168,16 +168,11 @@
   // One catalog shared by the card and coin templates. Keep legacy IDs (one,
   // not single) because history and existing entry points use them.
   const PRIMARY_SPREADS = ['one', 'three', 'yesno'];
-  const primarySpreadIcons = {
-    one: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 9 2 3-2 3-2-3z"/>',
-    three: '<rect x="8" y="5" width="8" height="15" rx="2"/><path d="m6 7-3 1 2 12 2-.3M18 7l3 1-2 12-2-.3"/>',
-    yesno: '<path d="m2 11 3 3 6-7m3 2 7 7m0-7-7 7"/>',
-  };
   function spreadCatalogMarkup() {
     const button = (id) => {
       const s = SPREADS[id];
-      const icon = primarySpreadIcons[id]
-        ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${primarySpreadIcons[id]}</svg>`
+      const icon = PRIMARY_SPREADS.includes(id)
+        ? `<img src="img/spread-art/${id}.webp" alt="" width="44" height="44" style="display:block;object-fit:contain">`
         : s.icon;
       return `<button type="button" class="arc-spread-tab${id === state.spread ? ' is-active' : ''}" data-spread="${id}" aria-pressed="${id === state.spread}"><span class="arc-spread-tab-ico" aria-hidden="true">${icon}</span><span class="arc-spread-tab-label">${escapeHtml(s.title)}</span></button>`;
     };

@@ -2717,7 +2717,7 @@ button, .btn, .quick-tile, .bottom-tab, .panel-close { touch-action: manipulatio
   display: grid; grid-template-columns: auto 1fr auto; column-gap: 12px;
   align-items: center; text-align: left; width: 100%; min-height: 64px; padding: 10px 16px;
 }
-#arcFeatures .home-action-icon { grid-row: span 2; }
+#arcFeatures .home-action-icon, #homeDreamBtn > img { grid-row: span 2; }
 #arcFeatures strong, #arcFeatures small { grid-column: 2; }
 #arcFeatures > button::after { content: '›'; grid-area: 1 / 3 / 3 / 4; font-size: 24px; }
 #profileFeatures { margin-top: 16px; }

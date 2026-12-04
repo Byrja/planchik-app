@@ -695,12 +695,13 @@
       const el = $('#' + id);
       if (el) roots[screen].appendChild(el);
     });
-    move('arc', ['arcPortal']);
+    move('arc', ['arcFeatures', 'arcPortal']);
     move('stars', ['panelStars']);
     move('history', ['panelHistory', 'historyReadingModal']);
     move('profile', ['panelProfile', 'panelChart', 'panelCompat', 'panelMoon', 'panelForecast', 'panelBiorhythm', 'profileFeatures']);
-    move('arc', ['panelDream', 'homeAskFlow', 'arcFeatures']);
-    $('#profileFeatures').append($('#todayWow'), $('#homeProfileState'), $('#moonCard'), $('#homeTools'));
+    move('arc', ['panelDream', 'homeAskFlow']);
+    $('#profileAstrology .profile-astrology-content').append($('#todayWow'), $('#homeProfileState'), $('#moonCard'));
+    $('#profileFeatures').append($('#homeTools'));
     $('#arcFeatures').append($('#homeDreamBtn'));
     $('.app-header-row').insertBefore($('#homeManaCard'), $('#userChip'));
     $('#dailyJournalDisclosure').append($('#dailyJournal'));
@@ -1684,10 +1685,10 @@
         };
       });
     } else {
-      $('#profileFields').innerHTML = renderProfileChartStatus() + fields.map(f =>
+      $('#profileFields').innerHTML = renderProfileChartStatus() + fields.filter(f => f.val).map(f =>
         `<div class="profile-field">
           <label>${f.label}</label>
-          <div class="val ${f.val ? '' : 'is-empty'}">${f.val ? escapeHtml(f.val) : 'не заполнено'}</div>
+          <div class="val">${escapeHtml(f.val)}</div>
         </div>`
       ).join('');
     }

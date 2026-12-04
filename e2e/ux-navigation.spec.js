@@ -22,6 +22,7 @@ for (const auth of [false, true]) {
     await route(page, 'home');
     await page.locator('#userChip').click();
     await route(page, 'profile');
+    await page.locator('#profileAstrology > summary').click();
     for (let i = 0; i < 5; i++) {
       await page.locator('#todayChartBtn').click();
       await route(page, 'chart', 'profile');
@@ -55,6 +56,7 @@ test('Home hierarchy and relocated features remain reachable', async ({ page }) 
   await page.locator('#dailyJournalDisclosure > summary').click();
   await expect(page.locator('#dailyJournal')).toBeVisible();
   await page.locator('#userChip').click();
+  await page.locator('#profileAstrology > summary').click();
   for (const id of ['todayChartBtn', 'todayCompatBtn', 'moonCard', 'homeTools']) await expect(page.locator('#' + id)).toBeVisible();
   await page.locator('[data-tab="arc"]').click();
   await expect(page.locator('#arcSpreadTabs')).toBeVisible();

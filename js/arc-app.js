@@ -168,10 +168,18 @@
   // One catalog shared by the card and coin templates. Keep legacy IDs (one,
   // not single) because history and existing entry points use them.
   const PRIMARY_SPREADS = ['one', 'three', 'yesno'];
+  const primarySpreadIcons = {
+    one: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 9 2 3-2 3-2-3z"/>',
+    three: '<rect x="8" y="5" width="8" height="15" rx="2"/><path d="m6 7-3 1 2 12 2-.3M18 7l3 1-2 12-2-.3"/>',
+    yesno: '<path d="m2 11 3 3 6-7m3 2 7 7m0-7-7 7"/>',
+  };
   function spreadCatalogMarkup() {
     const button = (id) => {
       const s = SPREADS[id];
-      return `<button type="button" class="arc-spread-tab${id === state.spread ? ' is-active' : ''}" data-spread="${id}" aria-pressed="${id === state.spread}"><span class="arc-spread-tab-ico" aria-hidden="true">${s.icon}</span><span class="arc-spread-tab-label">${escapeHtml(s.title)}</span></button>`;
+      const icon = primarySpreadIcons[id]
+        ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${primarySpreadIcons[id]}</svg>`
+        : s.icon;
+      return `<button type="button" class="arc-spread-tab${id === state.spread ? ' is-active' : ''}" data-spread="${id}" aria-pressed="${id === state.spread}"><span class="arc-spread-tab-ico" aria-hidden="true">${icon}</span><span class="arc-spread-tab-label">${escapeHtml(s.title)}</span></button>`;
     };
     return `<div class="arc-catalog">
       <nav class="arc-spread-tabs" id="arcSpreadTabs" aria-label="Основные расклады">${PRIMARY_SPREADS.map(button).join('')}</nav>
@@ -2165,7 +2173,7 @@ ${reading.detail}
   }
 
   // ── Роутер по раскладам ─────────────────────────────────
-  function setSpread(id) {
+  function setSpread(id, { scroll = true } = {}) {
     if (!SPREADS[id]) return;
     const cfg = SPREADS[id];
     const changing = state.spread !== id;
@@ -2210,7 +2218,7 @@ ${reading.detail}
     tryVibrate(10);
     // прокрутить к началу main
     const main = root();
-    if (main) main.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (scroll && main) main.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   // ── In-view анимация для info-карточек ─────────────────
@@ -2268,7 +2276,7 @@ ${reading.detail}
       if (home) home.onclick = (e) => { e.preventDefault(); setSpread('one'); };
       // Mounting/re-mounting must not erase a reading already drawn by the user.
       // A fresh portal has no cards and still needs the normal spread initialization.
-      if (!state.cards.length) setSpread(state.spread);
+      if (!state.cards.length) setSpread(state.spread, { scroll: false });
       else {
         renderCards();
         renderInterpretation();

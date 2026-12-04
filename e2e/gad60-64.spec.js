@@ -104,6 +104,7 @@ test('GAD60 submits the home question into the selected Arc spread', async ({ pa
 
 test('GAD63 shares a concise Moon card through Telegram', async ({ page }) => {
   await page.locator('#userChip').click();
+  await page.locator('#profileAstrology > summary').click();
   await expect(page.locator('#btnShareMoon')).toBeVisible();
   await expect(page.locator('#moonCardTitle')).toContainText('♋ Рак');
   await expect(page.locator('#moonCardTitle')).toContainText('Растущая Луна');

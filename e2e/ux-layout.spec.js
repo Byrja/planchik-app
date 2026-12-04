@@ -61,10 +61,11 @@ test('compact profile keeps its actions touchable through tools, balance and jou
   await expect(profile).toBeVisible();
   expect((await profile.boundingBox()).height).toBeLessThan(560);
 
-  const fieldRows = await page.locator('#profileFields > .profile-field').evaluateAll(fields => (
-    fields.slice(0, 2).map(field => field.getBoundingClientRect().y)
-  ));
-  expect(Math.abs(fieldRows[0] - fieldRows[1])).toBeLessThan(2);
+  await expect(page.locator('#profileFields > .profile-field')).toHaveCount(0);
+  await expect(page.locator('#todayChartBtn')).toBeHidden();
+  await page.locator('#btnProfileEdit').click();
+  await expect(page.locator('#profileFields input')).toHaveCount(5);
+  await page.locator('#btnProfileEdit').click();
   for (const button of await page.locator('#panelProfile .profile-actions .btn:not([hidden])').all()) {
     const box = await button.boundingBox();
     expect(box.height).toBeGreaterThanOrEqual(44);

@@ -2713,7 +2713,13 @@ button, .btn, .quick-tile, .bottom-tab, .panel-close { touch-action: manipulatio
 .daily-journal-disclosure > summary { cursor: pointer; padding: 16px 0; font-size: 14px; }
 #dailyJournalDisclosure #dailyJournal { margin: 0; }
 #arcFeatures { margin: 12px 0; }
-#arcFeatures > button { width: 100%; min-height: 54px; }
+#arcFeatures > button {
+  display: grid; grid-template-columns: auto 1fr auto; column-gap: 12px;
+  align-items: center; text-align: left; width: 100%; min-height: 64px; padding: 10px 16px;
+}
+#arcFeatures .home-action-icon { grid-row: span 2; }
+#arcFeatures strong, #arcFeatures small { grid-column: 2; }
+#arcFeatures > button::after { content: '›'; grid-area: 1 / 3 / 3 / 4; font-size: 24px; }
 #profileFeatures { margin-top: 16px; }
 #profileFeatures #todayWow { margin-top: 0; }
 .history-status { text-align: center; padding: 26px 14px; border: 1px solid var(--line); border-radius: 18px; }

@@ -364,6 +364,9 @@ select:focus,
   color: #1b1517;
   box-shadow: none;
 }
+.arc-catalog .arc-spread-tab.is-active {
+  color: #fff3da;
+}
 .arc-spread-tabs-wrap::after { background: linear-gradient(90deg, transparent, var(--surface)); }
 .arc-stage::before { opacity: .42; filter: saturate(.55); }
 .arc-card-face { border-color: var(--line-gold); box-shadow: 0 18px 48px -20px rgba(0,0,0,.78); }
@@ -451,14 +454,14 @@ select:focus,
   background: rgba(255,255,255,.032);
 }
 #profileFields .profile-field label { margin-bottom: 5px; font-size: 9px; line-height: 1; }
-#profileFields .profile-value {
+#profileFields .val {
   min-width: 0;
   color: var(--ink);
   font-size: 16px;
   line-height: 1.18;
   overflow-wrap: anywhere;
 }
-#profileFields .profile-value.empty { color: var(--ink-mute); font: 500 13px/1.2 var(--sans); }
+#profileFields:empty { display: none; }
 #profileFields:has(input) { grid-template-columns: 1fr; }
 #profileFields .profile-field input { min-height: 46px; padding: 10px 11px; }
 #panelProfile .profile-actions {
@@ -479,6 +482,8 @@ select:focus,
 
 #screen-profile #profileFeatures { display: grid; gap: 12px; margin: 0; }
 #profileFeatures > * { margin: 0; }
+#profileAstrology .profile-astrology-content { display: grid; gap: 8px; padding: 0 8px 8px; }
+#profileAstrology .profile-astrology-content > * { margin: 0; min-width: 0; }
 #profileFeatures .today-wow { gap: 10px; padding: 14px; border-radius: 18px; }
 #profileFeatures .today-wow-orb { width: 48px; height: 48px; }
 #profileFeatures .today-wow-actions { gap: 7px; margin-top: 10px; }
@@ -528,11 +533,13 @@ select:focus,
 #profileFeatures .home-more { border-radius: 18px; }
 #profileFeatures .home-more > summary { min-height: 62px; padding-block: 11px; }
 
+#profileAstrology .today-wow-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#profileAstrology #dailyCardDeepBtn { grid-column: 1 / -1; min-height: 44px; }
 @media (max-width: 359px) {
-  #profileFields { grid-template-columns: 1fr; }
-  #profileFields > .profile-field:last-child { grid-column: auto; }
+  #profileFields > .profile-field { padding-inline: 8px; }
 }
 
+#screen-history .history-panel { background: #191714; border-color: #413b32; }
 .history-panel { min-height: min(470px, calc(100dvh - 170px)); }
 .history-modal { background: rgba(5,4,7,.54); }
 .history-modal-backdrop { background: rgba(5,4,7,.74); }

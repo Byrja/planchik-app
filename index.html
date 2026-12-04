@@ -10,7 +10,7 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- PWA -->
-  <link rel="manifest" href="manifest.json?v=3.216">
+  <link rel="manifest" href="manifest.json?v=3.218">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,13 +35,13 @@
   <title>Гадалка</title>
 
   <!-- Telegram WebApp SDK -->
-  <script defer src="js/vendor/telegram-web-app.js?v=3.216"></script>
+  <script defer src="js/vendor/telegram-web-app.js?v=3.218"></script>
 
-  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.216">
+  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.218">
 
-  <link rel="stylesheet" href="css/styles.css?v=3.216">
-  <link rel="stylesheet" href="css/editorial-polish.css?v=3.216">
-  <link rel="stylesheet" href="css/modern-refresh.css?v=3.216" data-modern-refresh>
+  <link rel="stylesheet" href="css/styles.css?v=3.218">
+  <link rel="stylesheet" href="css/editorial-polish.css?v=3.218">
+  <link rel="stylesheet" href="css/modern-refresh.css?v=3.218" data-modern-refresh>
 
   <link rel="icon" type="image/svg+xml" href="img/icon-192.svg">
   <link rel="shortcut icon" href="img/icon-192.svg">
@@ -81,7 +81,12 @@
     <section id="screen-history" class="screen-root" data-screen-root="history" aria-label="История" hidden aria-hidden="true"></section>
     <section id="screen-profile" class="screen-root" data-screen-root="profile" aria-label="Профиль" hidden aria-hidden="true"></section>
 
-    <section id="profileFeatures" aria-label="Возможности профиля"></section>
+    <section id="profileFeatures" aria-label="Возможности профиля">
+      <details class="home-more" id="profileAstrology">
+        <summary><span aria-hidden="true">☾</span><strong>Личная астрология</strong><small>Натальная карта, совместимость и Луна</small></summary>
+        <div class="profile-astrology-content"></div>
+      </details>
+    </section>
     <section id="arcFeatures" aria-label="Другие гадания"></section>
     <!-- ─── HEADER ─────────────────────────────────────── -->
     <header class="app-header">
@@ -146,7 +151,7 @@
       <div class="home-primary-row">
       <button type="button" class="home-primary-btn" id="homeLoveBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 9.2c0 5-8.5 10-8.5 10s-8.5-5-8.5-10A4.7 4.7 0 0 1 12 6.3a4.7 4.7 0 0 1 8.5 2.9Z"/></svg></span><strong>Про любовь</strong><small>Чувства и следующий шаг</small></button>
       <button type="button" class="home-primary-btn" id="homeDayBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.5 15.8A8 8 0 0 1 8.2 5.5 8 8 0 1 0 18.5 15.8Z"/></svg></span><strong>Мой день</strong><small>Вернуться к карте</small></button>
-      <button type="button" class="home-primary-btn" id="homeDreamBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/><path d="m17 4 .5 1.4L19 6l-1.5.6L17 8l-.5-1.4L15 6l1.5-.6L17 4Z"/></svg></span><strong>Сонник</strong><small>Разобрать сон</small></button>
+      <button type="button" class="home-primary-btn" id="homeDreamBtn"><span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/><path d="m17 4 .5 1.4L19 6l-1.5.6L17 8l-.5-1.4L15 6l1.5-.6L17 4Z"/></svg></span><strong>Сонник</strong><small>Разобрать сон · от 4 маны</small></button>
       </div>
     </section>
 
@@ -517,7 +522,7 @@
             <circle cx="16" cy="12" r="5" fill="currentColor" fill-opacity="0.12"/><path d="M5 27c0-5 5-8 11-8s11 3 11 8"/>
             <circle cx="16" cy="12" r="5"/><path d="M5 27c0-5 5-8 11-8s11 3 11 8"/>
           </svg>
-          <p>Эти данные нужны для расчётов. Хранятся в твоём профиле бота.</p>
+          <p>Имя, дата, время и место рождения нужны для натальной карты.</p>
         </div>
         <div id="profileSyncWarning" class="profile-sync-warning" hidden>
           <div>
@@ -812,12 +817,12 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="js/data.js?v=3.216"></script>
-  <script defer src="js/tarot.js?v=3.216"></script>
-  <script defer src="js/biorhythm.js?v=3.216"></script>
-  <script defer src="js/chart.js?v=3.216"></script>
-  <script defer src="js/api-auth.js?v=3.216"></script>
-  <script defer src="js/app.js?v=3.216"></script>
+  <script defer src="js/data.js?v=3.218"></script>
+  <script defer src="js/tarot.js?v=3.218"></script>
+  <script defer src="js/biorhythm.js?v=3.218"></script>
+  <script defer src="js/chart.js?v=3.218"></script>
+  <script defer src="js/api-auth.js?v=3.218"></script>
+  <script defer src="js/app.js?v=3.218"></script>
 
   <!-- BOTTOM TAB BAR — sticky навигация как в нативном приложении -->
   <nav class="bottom-tabs" id="bottomTabs" aria-label="Основная навигация">
@@ -829,13 +834,12 @@
     </button>
     <button type="button" class="bottom-tab" data-tab="arc">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>
-        <circle cx="12" cy="12" r="4"/>
+        <rect x="8" y="4" width="12" height="16" rx="2"/><path d="m5 5-2 13a2 2 0 0 0 1.7 2.3l2.3.4m7-12.2 2.5 3.5-2.5 3.5-2.5-3.5Z"/>
       </svg>
       <span>Карты</span>
     </button>
     <button type="button" class="bottom-tab" data-tab="stars">
-      <span class="bottom-tab-star" aria-hidden="true">✨</span>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.5 2.8 6.7 6.7 2.8-6.7 2.8-2.8 6.7-2.8-6.7L2.5 12l6.7-2.8Z"/></svg>
       <span>Мана</span>
       <span class="bottom-tab-badge" id="starsCount" hidden>0</span>
     </button>

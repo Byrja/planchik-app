@@ -10,7 +10,7 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- PWA -->
-  <link rel="manifest" href="manifest.json?v=3.220">
+  <link rel="manifest" href="manifest.json?v=3.221">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,13 +35,13 @@
   <title>Гадалка</title>
 
   <!-- Telegram WebApp SDK -->
-  <script defer src="js/vendor/telegram-web-app.js?v=3.220"></script>
+  <script defer src="js/vendor/telegram-web-app.js?v=3.221"></script>
 
-  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.220">
+  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.221">
 
-  <link rel="stylesheet" href="css/styles.css?v=3.220">
-  <link rel="stylesheet" href="css/editorial-polish.css?v=3.220">
-  <link rel="stylesheet" href="css/modern-refresh.css?v=3.220" data-modern-refresh>
+  <link rel="stylesheet" href="css/styles.css?v=3.221">
+  <link rel="stylesheet" href="css/editorial-polish.css?v=3.221">
+  <link rel="stylesheet" href="css/modern-refresh.css?v=3.221" data-modern-refresh>
 
   <link rel="icon" type="image/svg+xml" href="img/icon-192.svg">
   <link rel="shortcut icon" href="img/icon-192.svg">
@@ -146,7 +146,7 @@
 
     <section class="home-primary" aria-label="Главные действия">
       <button type="button" class="home-primary-btn home-primary-main" id="homeAskBtn">
-      <span class="home-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a8 8 0 1 0 8 8c0-4.4-3.6-8-8-8Z"/><path d="M8.8 12.4c1.7 1.4 4.7 1.4 6.4 0M12 16v5M9 21h6"/></svg></span><strong>Задать вопрос</strong><small>Расклад подберётся под твою ситуацию</small>
+      <span class="home-action-icon" aria-hidden="true"><img src="img/nav-art/ask.webp" width="44" height="44" alt=""></span><strong>Задать вопрос</strong><small>Расклад подберётся под твою ситуацию</small>
       </button>
       <div class="home-primary-row">
       <button type="button" class="home-primary-btn" id="homeLoveBtn"><img src="img/spread-art/home-love.webp" width="48" height="48" alt="" style="object-fit:contain"><strong>Про любовь</strong><small>Чувства и следующий шаг</small></button>
@@ -817,45 +817,35 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="js/data.js?v=3.220"></script>
-  <script defer src="js/tarot.js?v=3.220"></script>
-  <script defer src="js/biorhythm.js?v=3.220"></script>
-  <script defer src="js/chart.js?v=3.220"></script>
-  <script defer src="js/api-auth.js?v=3.220"></script>
-  <script defer src="js/app.js?v=3.220"></script>
+  <script defer src="js/data.js?v=3.221"></script>
+  <script defer src="js/tarot.js?v=3.221"></script>
+  <script defer src="js/biorhythm.js?v=3.221"></script>
+  <script defer src="js/chart.js?v=3.221"></script>
+  <script defer src="js/api-auth.js?v=3.221"></script>
+  <script defer src="js/app.js?v=3.221"></script>
 
   <!-- BOTTOM TAB BAR — sticky навигация как в нативном приложении -->
   <nav class="bottom-tabs" id="bottomTabs" aria-label="Основная навигация">
     <button type="button" class="bottom-tab is-active" data-tab="home">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3 12l9-9 9 9M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/>
-      </svg>
+      <img class="nav-art" src="img/nav-art/nav-day.webp" width="30" height="30" alt="">
       <span>День</span>
     </button>
     <button type="button" class="bottom-tab" data-tab="arc">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="8" y="4" width="12" height="16" rx="2"/><path d="m5 5-2 13a2 2 0 0 0 1.7 2.3l2.3.4m7-12.2 2.5 3.5-2.5 3.5-2.5-3.5Z"/>
-      </svg>
+      <img class="nav-art" src="img/nav-art/nav-cards.webp" width="30" height="30" alt="">
       <span>Карты</span>
     </button>
     <button type="button" class="bottom-tab" data-tab="stars">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.5 2.8 6.7 6.7 2.8-6.7 2.8-2.8 6.7-2.8-6.7L2.5 12l6.7-2.8Z"/></svg>
+      <img class="nav-art" src="img/nav-art/nav-mana.webp" width="30" height="30" alt="">
       <span>Мана</span>
       <span class="bottom-tab-badge" id="starsCount" hidden>0</span>
     </button>
     <button type="button" class="bottom-tab" data-tab="history">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>
-        <path d="M12 7v5l3 2"/>
-      </svg>
+      <img class="nav-art" src="img/nav-art/nav-history.webp" width="30" height="30" alt="">
       <span>История</span>
       <span class="bottom-tab-badge" id="historyCount" hidden>0</span>
     </button>
     <button type="button" class="bottom-tab" data-tab="profile">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="8" r="4"/>
-        <path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>
-      </svg>
+      <img class="nav-art" src="img/nav-art/nav-profile.webp" width="30" height="30" alt="">
       <span>Профиль</span>
     </button>
   </nav>

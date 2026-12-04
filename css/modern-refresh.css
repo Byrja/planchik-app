@@ -574,7 +574,9 @@ select:focus,
   background: rgba(200,170,121,.09);
   color: var(--gold-2);
 }
-.bottom-tab.is-active svg { opacity: 1; }
+.bottom-tab .nav-art { object-fit: contain; opacity: .78; }
+.bottom-tab.is-active .nav-art { opacity: 1; }
+#homeAskBtn .home-action-icon img { width: 100%; height: 100%; object-fit: contain; }
 
 .toast {
   border: 1px solid var(--line);

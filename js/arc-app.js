@@ -171,9 +171,7 @@
   function spreadCatalogMarkup() {
     const button = (id) => {
       const s = SPREADS[id];
-      const icon = PRIMARY_SPREADS.includes(id)
-        ? `<img src="img/spread-art/${id}.webp" alt="" width="44" height="44" style="display:block;object-fit:contain">`
-        : s.icon;
+      const icon = `<img src="img/spread-art/${id}.webp" alt="" width="44" height="44" style="display:block;object-fit:contain">`;
       return `<button type="button" class="arc-spread-tab${id === state.spread ? ' is-active' : ''}" data-spread="${id}" aria-pressed="${id === state.spread}"><span class="arc-spread-tab-ico" aria-hidden="true">${icon}</span><span class="arc-spread-tab-label">${escapeHtml(s.title)}</span></button>`;
     };
     return `<div class="arc-catalog">

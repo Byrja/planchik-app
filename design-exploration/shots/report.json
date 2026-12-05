@@ -1,0 +1,58 @@
+[
+  {
+    "name": "01-almanac",
+    "file": "/home/hermes/astro-natal-bot/mini-app/design-exploration/shots/01-almanac.png",
+    "layout": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "scrollHeight": 844,
+      "clientHeight": 844,
+      "failedImages": [],
+      "tinyText": 0
+    },
+    "axe": [],
+    "consoleErrors": []
+  },
+  {
+    "name": "02-lines",
+    "file": "/home/hermes/astro-natal-bot/mini-app/design-exploration/shots/02-lines.png",
+    "layout": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "scrollHeight": 844,
+      "clientHeight": 844,
+      "failedImages": [],
+      "tinyText": 0
+    },
+    "axe": [],
+    "consoleErrors": []
+  },
+  {
+    "name": "03-deck",
+    "file": "/home/hermes/astro-natal-bot/mini-app/design-exploration/shots/03-deck.png",
+    "layout": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "scrollHeight": 844,
+      "clientHeight": 844,
+      "failedImages": [],
+      "tinyText": 0
+    },
+    "axe": [],
+    "consoleErrors": []
+  },
+  {
+    "name": "04-spectrum",
+    "file": "/home/hermes/astro-natal-bot/mini-app/design-exploration/shots/04-spectrum.png",
+    "layout": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "scrollHeight": 844,
+      "clientHeight": 844,
+      "failedImages": [],
+      "tinyText": 13
+    },
+    "axe": [],
+    "consoleErrors": []
+  }
+]

@@ -5,6 +5,16 @@ test.describe('release smoke: home, onboarding and relocated surfaces', () => {
     await page.goto('/');
   });
 
+  test('fresh user sees a clear free result and optional personal upgrade', async ({ page }) => {
+    await expect(page.locator('.onb-action')).toHaveText('Открыть бесплатную карту');
+    await expect(page.locator('.onb-note')).toContainText('только если захочешь');
+    await page.locator('.onb-action').click();
+    await expect(page.locator('#heroCard')).toBeVisible();
+    await expect(page.locator('.hero-card-eyebrow')).toHaveText('Бесплатная карта дня');
+    await expect(page.locator('#btnReadingToggle')).toContainText('бесплатно');
+    await expect(page.locator('#btnHeroAi')).toContainText('Применить к моему дню · 7 маны');
+  });
+
   test('fresh user can skip onboarding and open question flow with price', async ({ page }) => {
     await expect(page.locator('#onboarding')).toBeVisible();
     await page.locator('.onb-skip').click();

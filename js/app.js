@@ -296,7 +296,7 @@
   function renderDailyCardPriceLabels(card = state.dailyCard) {
     const isCached = hasCachedDailyCardInterpret(card);
     const teaserBtn = $('#dailyCardDeepBtn');
-    if (teaserBtn) teaserBtn.textContent = isCached ? 'Уже расшифровано' : `Глубинный разбор · ${DAILY_CARD_INTERPRET_COST} маны`;
+    if (teaserBtn) teaserBtn.textContent = isCached ? 'Личный разбор открыт' : `Разобрать мой день · ${DAILY_CARD_INTERPRET_COST} маны`;
     const heroBtn = $('#btnHeroAi');
     if (heroBtn && !heroBtn.classList.contains('is-loading')) {
       let icon = heroBtn.querySelector('.hero-ai-btn-icon');
@@ -308,7 +308,7 @@
       }
       icon.textContent = '✨';
       heroBtn.appendChild(icon);
-      heroBtn.append(` ${isCached ? 'Уже расшифровано' : `AI-интерпретация · ${DAILY_CARD_INTERPRET_COST} маны`}`);
+      heroBtn.append(` ${isCached ? 'Личный разбор открыт' : `Применить к моему дню · ${DAILY_CARD_INTERPRET_COST} маны`}`);
     }
   }
 

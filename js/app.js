@@ -3320,7 +3320,50 @@
     (function initOnboarding() {
       const overlay = $('#onboarding');
       if (!overlay) return;
-      if (localStorage.getItem('onb_seen') !== '1') overlay.hidden = false;
+      const appRoot = $('#app');
+      const previousFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+        ? document.activeElement
+        : null;
+      const focusableSelector = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+      function getFocusable() {
+        return Array.from(overlay.querySelectorAll(focusableSelector)).filter((el) => !el.hidden && el.offsetParent !== null);
+      }
+
+      function keepFocusInside(event) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          finish('daily');
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        const focusable = getFocusable();
+        if (!focusable.length) {
+          event.preventDefault();
+          overlay.focus();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+
+      if (localStorage.getItem('onb_seen') !== '1') {
+        overlay.hidden = false;
+        document.body.classList.add('onboarding-open');
+        if (appRoot) appRoot.inert = true;
+        overlay.addEventListener('keydown', keepFocusInside);
+        requestAnimationFrame(() => {
+          const firstControl = overlay.querySelector('.onb-action') || overlay.querySelector('.onb-skip');
+          if (firstControl) firstControl.focus();
+        });
+      }
       let step = 1;
       const total = overlay.querySelectorAll('.onb-step').length;
       function show(n) {
@@ -3333,6 +3376,10 @@
       function finish(action) {
         localStorage.setItem('onb_seen', '1');
         overlay.hidden = true;
+        overlay.removeEventListener('keydown', keepFocusInside);
+        document.body.classList.remove('onboarding-open');
+        if (appRoot) appRoot.inert = false;
+        if (previousFocus && document.contains(previousFocus)) previousFocus.focus();
         requestAnimationFrame(() => {
           if (action === 'ask') return openHomeAskFlow();
           if (action === 'dream') return openDreamPanel();
@@ -3377,6 +3424,8 @@
     $bind('#askClose', goBack);
     $bind('#todayCardBtn',    openDailyCardDeepDive);
     $bind('#dailyCardTeaser', openDailyCardDeepDive);
+    $bind('#livingDeckDraw',  openDailyCardDeepDive);
+    $bind('#livingDeckAllCards', openGadaniePortal);
     $bind('#dailyCardDeepBtn', (e) => { e.stopPropagation(); openDailyCardDeepDive(); });
     $bind('#todayChartBtn',   () => setActiveTab('chart'));
     $bind('#todayCompatBtn',  () => setActiveTab('compat'));

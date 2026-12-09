@@ -15,6 +15,24 @@ test.describe('release smoke: home, onboarding and relocated surfaces', () => {
     await expect(page.locator('#btnHeroAi')).toContainText('Применить к моему дню · 7 маны');
   });
 
+  test('onboarding traps keyboard focus and releases the app after dismissal', async ({ page }) => {
+    const onboarding = page.locator('#onboarding');
+    const app = page.locator('#app');
+
+    await expect(onboarding).toBeVisible();
+    await expect(app).toHaveAttribute('inert', '');
+    await expect(page.locator('.onb-action')).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.onb-skip')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.onb-action')).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(onboarding).toBeHidden();
+    await expect(app).not.toHaveAttribute('inert', '');
+  });
+
   test('fresh user can skip onboarding and open question flow with price', async ({ page }) => {
     await expect(page.locator('#onboarding')).toBeVisible();
     await page.locator('.onb-skip').click();

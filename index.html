@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0f0c12" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#12362d" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="dark">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
   <!-- PWA -->
-  <link rel="manifest" href="manifest.json?v=3.222">
+  <link rel="manifest" href="manifest.json?v=3.225">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,13 +35,14 @@
   <title>Гадалка</title>
 
   <!-- Telegram WebApp SDK -->
-  <script defer src="js/vendor/telegram-web-app.js?v=3.222"></script>
+  <script defer src="js/vendor/telegram-web-app.js?v=3.225"></script>
 
-  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.222">
+  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.225">
 
-  <link rel="stylesheet" href="css/styles.css?v=3.222">
-  <link rel="stylesheet" href="css/editorial-polish.css?v=3.222">
-  <link rel="stylesheet" href="css/modern-refresh.css?v=3.222" data-modern-refresh>
+  <link rel="stylesheet" href="css/styles.css?v=3.225">
+  <link rel="stylesheet" href="css/editorial-polish.css?v=3.225">
+  <link rel="stylesheet" href="css/modern-refresh.css?v=3.225" data-modern-refresh>
+  <link rel="stylesheet" href="css/living-deck.css?v=3.225" data-living-deck>
 
   <link rel="icon" type="image/svg+xml" href="img/icon-192.svg">
   <link rel="shortcut icon" href="img/icon-192.svg">
@@ -100,6 +101,23 @@
         </button>
       </div>
     </header>
+
+    <section class="living-deck-hero" aria-labelledby="livingDeckTitle">
+      <div class="living-deck-copy">
+        <p class="living-deck-kicker">Твой ритуал на сегодня</p>
+        <h2 class="living-deck-title" id="livingDeckTitle">Колода помнит прикосновение</h2>
+        <p class="living-deck-text">Остановись на одном вопросе. Выбери карту не глазами — выбери ту, к которой потянется рука.</p>
+      </div>
+      <button type="button" class="living-deck-stage" id="livingDeckDraw" aria-label="Коснуться колоды и открыть карту дня">
+        <span class="living-deck-card living-deck-card--left" aria-hidden="true"></span>
+        <span class="living-deck-card living-deck-card--middle" aria-hidden="true"></span>
+        <span class="living-deck-card living-deck-card--right" aria-hidden="true"></span>
+        <span class="living-deck-cue">Коснуться и открыть</span>
+      </button>
+      <div class="living-deck-links">
+        <button type="button" class="living-deck-link" id="livingDeckAllCards">Выбрать другой расклад</button>
+      </div>
+    </section>
 
     <section class="today-wow" id="todayWow" aria-labelledby="todayWowTitle">
       <div class="today-wow-orb" aria-hidden="true">✦</div>
@@ -817,12 +835,12 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="js/data.js?v=3.222"></script>
-  <script defer src="js/tarot.js?v=3.222"></script>
-  <script defer src="js/biorhythm.js?v=3.222"></script>
-  <script defer src="js/chart.js?v=3.222"></script>
-  <script defer src="js/api-auth.js?v=3.222"></script>
-  <script defer src="js/app.js?v=3.222"></script>
+  <script defer src="js/data.js?v=3.225"></script>
+  <script defer src="js/tarot.js?v=3.225"></script>
+  <script defer src="js/biorhythm.js?v=3.225"></script>
+  <script defer src="js/chart.js?v=3.225"></script>
+  <script defer src="js/api-auth.js?v=3.225"></script>
+  <script defer src="js/app.js?v=3.225"></script>
 
   <!-- BOTTOM TAB BAR — sticky навигация как в нативном приложении -->
   <nav class="bottom-tabs" id="bottomTabs" aria-label="Основная навигация">

@@ -13,7 +13,13 @@ test.describe('release smoke: home, onboarding and relocated surfaces', () => {
     await expect(page.locator('.onb-note')).toContainText('только если захочешь');
     await page.locator('.onb-action').click();
     await expect(page.locator('#heroCard')).toBeVisible();
+    const dailyCard = page.locator('#heroTarotCard');
+    await expect(dailyCard).toHaveAttribute('data-state', 'back');
+    await expect(page.locator('#heroCard')).toHaveAttribute('data-revealed', 'false');
     await expect(page.locator('.hero-card-eyebrow')).toHaveText('Бесплатная карта дня');
+    await dailyCard.click();
+    await expect(dailyCard).toHaveAttribute('data-state', 'flipped');
+    await expect(page.locator('#heroCard')).toHaveAttribute('data-revealed', 'true');
     await expect(page.locator('#btnReadingToggle')).toContainText('бесплатно');
     await expect(page.locator('.hero-ai-offer')).toContainText('смысл карты в контексте дня, конкретный совет и возможная ловушка');
     await expect(page.locator('#btnHeroAi')).toContainText('Углубить толкование · 7 маны');

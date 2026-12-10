@@ -374,7 +374,7 @@ input, textarea, select { font: inherit; color: inherit; }
   border-radius: var(--r-md);
   text-align: left;
   transition: all var(--t);
-  min-height: 96px;
+  min-height: 112px;
   position: relative;
   overflow: hidden;
 }
@@ -400,19 +400,32 @@ input, textarea, select { font: inherit; color: inherit; }
 .quick-tile-meta.is-cta::after { content: ''; }
 .quick-tile-wide { grid-column: 1 / -1; }
 .quick-tile-ico {
-  width: 28px; height: 28px;
-  display: flex; align-items: center; justify-content: center;
-  margin-bottom: 10px;
+  width: 40px; height: 40px;
+  flex: 0 0 40px; display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
   color: var(--gold-2);
-  background: var(--gold-soft);
-  border-radius: 8px;
+  background: linear-gradient(145deg, rgba(226,205,167,.15), rgba(200,170,121,.045));
+  border: 1px solid rgba(226,205,167,.24);
+  border-radius: 13px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
   transition: all var(--t);
 }
-.quick-tile-ico svg { display: block; }
+.quick-tile-ico svg { display: block; width: 23px; height: 23px; }
 .quick-tile:hover .quick-tile-ico,
 .quick-tile:focus-visible .quick-tile-ico { color: var(--gold-2); background: rgba(212,175,55,0.18); transform: scale(1.05); }
-.quick-tile-label { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+.quick-tile-label { font-size: 15px; font-weight: 650; color: var(--ink); margin-bottom: 4px; }
 .quick-tile-meta { font-size: 12px; color: var(--ink-mute); letter-spacing: 0.3px; }
+
+/* Preserve the reveal: interpretation and follow-up actions only appear once
+   the user turns the card over. */
+.hero-card[data-revealed="false"] .hero-card-date,
+.hero-card[data-revealed="false"] .hero-card-meaning,
+.hero-card[data-revealed="false"] .hero-card-text,
+.hero-card[data-revealed="false"] .hero-reading-toggle,
+.hero-card[data-revealed="false"] .hero-card-reading,
+.hero-card[data-revealed="false"] .hero-ai-reading,
+.hero-card[data-revealed="false"] .hero-ai-offer,
+.hero-card[data-revealed="false"] .hero-card-actions { display: none !important; }
 .quick-tile-stars {
   border-color: rgba(212,175,55,0.5);
   background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(155,125,255,0.08), rgba(29,26,58,0.62));
@@ -667,6 +680,39 @@ input, textarea, select { font: inherit; color: inherit; }
   text-align: center;
 }
 .profile-astro-symbol { color: var(--gold-2); font-family: var(--serif); font-size: 24px; line-height: 1; }
+.zodiac-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #1b1614;
+}
+.zodiac-icon-badge { width: 54px; height: 54px; }
+.zodiac-icon-hero { width: 58px; height: 58px; }
+.zodiac-icon-row { width: 28px; height: 28px; border-radius: 8px; flex: 0 0 28px; }
+.zodiac-icon-meta { width: 30px; height: 30px; border-radius: 8px; flex: 0 0 30px; }
+.zodiac-icon[data-zodiac="libra"],
+.zodiac-icon[data-zodiac="sagittarius"] { transform: scale(1.07); }
+.zodiac-icon-fallback { color: var(--gold-2); font-family: var(--serif); }
+.planet-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 9px;
+  background: #1b1614;
+}
+.planet-icon-row { width: 34px; height: 34px; flex: 0 0 34px; }
+.planet-icon-fallback {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--gold-2);
+}
+.profile-zodiac-meta { display: inline-flex; align-items: center; gap: 7px; }
 .profile-astro-badge small { color: var(--ink-mute); font-size: 11px; letter-spacing: 0.01em; }
 .profile-astro-badge b { color: var(--ink); font-family: var(--serif); font-size: 14px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .profile-astro-meta { margin-top: 9px; color: var(--ink-mute); font-size: 11px; text-align: center; line-height: 1.35; }
@@ -839,19 +885,31 @@ body.tg-desktop .app { padding-bottom: calc(100px + env(safe-area-inset-bottom, 
 .chart-summary { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; padding: 14px; margin-bottom: 16px; }
 .chart-big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: center; }
 .chart-big-item { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px; border-radius: 12px; background: rgba(255,255,255,.025); }
-.chart-big-symbol { color: var(--gold-2); font-family: var(--serif); font-size: 28px; line-height: 1; }
+.chart-big-symbol { display: grid; width: 58px; height: 58px; place-items: center; color: var(--gold-2); line-height: 1; }
 .chart-big-item .label { font-size: 11px; letter-spacing: .01em; color: var(--ink-mute); }
 .chart-big-item .value { font-family: var(--serif); font-size: 17px; font-weight: 600; line-height: 1.15; color: var(--ink); overflow-wrap: anywhere; }
 .chart-meta { text-align: center; font-size: 12px; color: var(--ink-mute); margin-top: 12px; }
 .chart-h3 { font-size: 14px; font-weight: 600; margin: 18px 0 10px; color: var(--ink); }
 .chart-planets, .chart-aspects { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; overflow: hidden; }
-.chart-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--panel-border); }
+.chart-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 9px;
+  row-gap: 2px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--panel-border);
+}
 .chart-row:last-child { border-bottom: none; }
-.chart-row-sym { width: 24px; text-align: center; font-size: 18px; color: var(--gold); }
-.chart-row-name { flex: 1; font-size: 14px; }
-.chart-row-sign { font-size: 13px; color: var(--ink-mute); }
-.chart-row-deg { font-size: 13px; color: var(--ink-mute); font-variant-numeric: tabular-nums; }
+.chart-row-sym { grid-column: 1; grid-row: 1 / 3; width: 34px; display: grid; place-items: center; text-align: center; font-size: 18px; color: var(--gold); }
+.chart-row-name { grid-column: 2; grid-row: 1; min-width: 0; font-size: 14px; }
+.chart-row-sign { grid-column: 2 / 4; grid-row: 2; display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; color: var(--ink-mute); }
+.chart-row-sign .zodiac-icon-row { width: 22px; height: 22px; flex-basis: 22px; border-radius: 6px; }
+.chart-row-deg { grid-column: 3; grid-row: 1; font-size: 13px; color: var(--ink-mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chart-row.aspect { grid-template-rows: auto auto; }
 .chart-row.aspect .chart-row-name { color: var(--ink-mute); }
+.chart-row.aspect .chart-row-deg { grid-column: 2 / 4; grid-row: 2; }
 
 /* ═══ BOTTOM TAB BAR (sticky, нативный вид) ═══════════════ */
 .bottom-tabs {
@@ -2109,8 +2167,8 @@ h3 { font-size: var(--fs-h2);      line-height: 1.3; }
   .app { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
   .app-header { margin-bottom: 12px; padding-top: calc(env(safe-area-inset-top, 0px) * 0.25 + 4px); }
   .quick-grid { gap: 8px; margin-bottom: 14px; }
-  .quick-tile { min-height: 76px; padding: 12px; border-radius: 16px; }
-  .quick-tile-ico { width: 24px; height: 24px; margin-bottom: 6px; }
+  .quick-tile { min-height: 108px; padding: 14px; border-radius: 16px; }
+  .quick-tile-ico { width: 40px; height: 40px; margin-bottom: 10px; }
   .quick-tile-label { font-size: 14px; margin-bottom: 2px; }
   .quick-tile-meta { font-size: 11px; }
   .hero-card { padding: 16px 14px 14px; margin-bottom: 14px; }

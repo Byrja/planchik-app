@@ -617,7 +617,7 @@
     state.historyRequestId = null;
     const res = r$('#arcResult'); if (res) res.classList.remove('is-revealed');
     const stage = r$('#arcStage'); if (stage) stage.classList.add('is-lit');
-    const btnD = r$('#ctaDraw'); if (btnD) { btnD.disabled = false; btnD.textContent = '🂠  Тянуть карту'; }
+    const btnD = r$('#ctaDraw'); if (btnD) { btnD.disabled = false; btnD.textContent = 'Тянуть карту'; }
     const btnR = r$('#ctaReset'); if (btnR) btnR.disabled = true;
     const btnS = r$('#ctaShare'); if (btnS) btnS.style.display = 'none';
   }
@@ -1553,7 +1553,7 @@ ${reading.detail}
       <div class="arc-stage" id="arcStage"></div>
 
       <div class="arc-cta-row" role="group" aria-label="Действия">
-        <button id="ctaDraw"  class="arc-cta arc-cta-primary" type="button">🂠  Тянуть</button>
+        <button id="ctaDraw"  class="arc-cta arc-cta-primary" type="button">Тянуть карту</button>
         <button id="ctaReset" class="arc-cta arc-cta-ghost"   type="button" disabled>↺  Заново</button>
         <button id="ctaShare" class="arc-cta arc-cta-share"   type="button" style="display:none">⤴  Поделиться</button>
       </div>

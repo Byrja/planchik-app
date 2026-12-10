@@ -705,6 +705,8 @@
     $('#arcFeatures').append($('#homeDreamBtn'));
     $('.app-header-row').insertBefore($('#homeManaCard'), $('#userChip'));
     $('#dailyJournalDisclosure').append($('#dailyJournal'));
+    // Notes are a follow-up to the reveal, not a detached control above it.
+    $('#heroCard').after($('#dailyJournalDisclosure'));
     $('#dailyJournal').prepend($('#homeDayBtn'));
     $('#todayWow').querySelector('.today-wow-actions').append($('#dailyCardDeepBtn'));
     $('#dailyCardTeaser .daily-card-teaser-copy').append($('#todayCardBtn'));
@@ -940,14 +942,12 @@
       const tg = $('#btnReadingToggle');
       if (tg) tg.setAttribute('aria-expanded', 'false');
     }
-    // Авто-флип на 400мс (даём глазам поймать рубашку)
+    // A daily card always opens back-up. Revealing it is an explicit action.
     const card = $('#heroTarotCard');
     if (card) {
       card.dataset.state = 'back';
-      // Двойной rAF: гарантируем, что back реально отрисовался, потом flip
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        setTimeout(() => { card.dataset.state = 'flipped'; }, 350);
-      }));
+      card.setAttribute('aria-label', 'Нажми, чтобы открыть карту');
+      $('#heroCard')?.setAttribute('data-revealed', 'false');
     }
     renderDailyJournal();
   }
@@ -1541,8 +1541,8 @@
     if (!chart) return '';
     const badges = chartBadgeParts(chart).map((p) => `
       <span class="profile-astro-badge" aria-label="${escapeHtml(p.label)}: ${escapeHtml(p.value)}">
-        <span class="profile-astro-symbol" aria-hidden="true">${escapeHtml(p.symbol)}</span>
-        <b>${escapeHtml(p.value)}</b>
+        <span class="profile-astro-symbol" aria-hidden="true">${zodiacIconHtml(p.value, 'zodiac-icon zodiac-icon-badge')}</span>
+        <b>${escapeHtml(zodiacDisplayName(p.value))}</b>
         <small>${escapeHtml(p.label)}</small>
       </span>`).join('');
     const meta = [chart.birthDate, chart.birthTime, chart.birthPlace].filter(Boolean).map(escapeHtml).join(' · ');
@@ -1699,7 +1699,9 @@
 
     const meta = $('#profileMeta');
     if (p && p.birthYear) {
-      if (meta) meta.textContent = zod ? `${zod[1]} ${zod[0]} · ${age} ${ruAge(age)}` : 'заполнен';
+      if (meta) meta.innerHTML = zod
+        ? `<span class="profile-zodiac-meta">${zodiacIconHtml(zod[0], 'zodiac-icon zodiac-icon-meta')}<span>${escapeHtml(zod[0])} · ${age} ${ruAge(age)}</span></span>`
+        : 'заполнен';
     } else {
       if (meta) meta.textContent = 'заполнить';
     }
@@ -2148,6 +2150,56 @@
     return map[sign] || '';
   }
 
+  const ZODIAC_ICON_KEYS = {
+    Aries: 'aries', Taurus: 'taurus', Gemini: 'gemini', Cancer: 'cancer', Leo: 'leo', Virgo: 'virgo',
+    Libra: 'libra', Scorpio: 'scorpio', Sagittarius: 'sagittarius', Capricorn: 'capricorn', Aquarius: 'aquarius', Pisces: 'pisces',
+    Овен: 'aries', Телец: 'taurus', Близнецы: 'gemini', Рак: 'cancer', Лев: 'leo', Дева: 'virgo',
+    Весы: 'libra', Скорпион: 'scorpio', Стрелец: 'sagittarius', Козерог: 'capricorn', Водолей: 'aquarius', Рыбы: 'pisces',
+    '♈': 'aries', '♉': 'taurus', '♊': 'gemini', '♋': 'cancer', '♌': 'leo', '♍': 'virgo',
+    '♎': 'libra', '♏': 'scorpio', '♐': 'sagittarius', '♑': 'capricorn', '♒': 'aquarius', '♓': 'pisces'
+  };
+
+  const PLANET_ICON_KEYS = {
+    Sun: 'sun', 'Солнце': 'sun',
+    Moon: 'moon', 'Луна': 'moon',
+    Mercury: 'mercury', 'Меркурий': 'mercury',
+    Venus: 'venus', 'Венера': 'venus',
+    Earth: 'earth', 'Земля': 'earth',
+    Mars: 'mars', 'Марс': 'mars',
+    Jupiter: 'jupiter', 'Юпитер': 'jupiter',
+    Saturn: 'saturn', 'Сатурн': 'saturn',
+    Uranus: 'uranus', 'Уран': 'uranus',
+    Neptune: 'neptune', 'Нептун': 'neptune',
+    Pluto: 'pluto', 'Плутон': 'pluto',
+  };
+
+  function planetIconKey(value) {
+    return PLANET_ICON_KEYS[String(value || '')] || '';
+  }
+
+  function planetIconHtml(planet, className) {
+    const key = planetIconKey(planet && planet.id) || planetIconKey(planet && planet.name);
+    if (!key) return '<span class="planet-icon-fallback" aria-hidden="true"></span>';
+    return `<img class="${className || 'planet-icon'}" data-planet="${key}" src="assets/planets/${key}.webp" alt="" aria-hidden="true" decoding="async">`;
+  }
+
+  function zodiacIconKey(sign) {
+    const value = String(sign || '');
+    if (ZODIAC_ICON_KEYS[value]) return ZODIAC_ICON_KEYS[value];
+    const match = Object.keys(ZODIAC_ICON_KEYS).find((name) => value.includes(name));
+    return match ? ZODIAC_ICON_KEYS[match] : '';
+  }
+
+  function zodiacDisplayName(value) {
+    return String(value || '').replace(/[♈♉♊♋♌♍♎♏♐♑♒♓☉☾↑]/gu, '').trim();
+  }
+
+  function zodiacIconHtml(sign, className) {
+    const key = zodiacIconKey(sign);
+    if (!key) return `<span class="zodiac-icon-fallback">${escapeHtml(signSymbol(sign))}</span>`;
+    return `<img class="${className || 'zodiac-icon'}" data-zodiac="${key}" src="assets/zodiac/${key}.webp" alt="" aria-hidden="true" decoding="async">`;
+  }
+
   function renderCreateChartCta(root, message) {
     root.innerHTML = `
       <div class="chart-empty">
@@ -2227,18 +2279,18 @@
       <div class="chart-summary">
         <div class="chart-big">
           <div class="chart-big-item" aria-label="Характер: ${escapeHtml(chart.sunSign)}">
-            <span class="chart-big-symbol" aria-hidden="true">☉</span>
-            <span class="value">${chart.sunSign}</span>
+            <span class="chart-big-symbol" aria-hidden="true">${zodiacIconHtml(chart.sunSign, 'zodiac-icon zodiac-icon-hero')}</span>
+            <span class="value">${escapeHtml(zodiacDisplayName(chart.sunSign))}</span>
             <span class="label">Характер</span>
           </div>
           <div class="chart-big-item" aria-label="Эмоции: ${escapeHtml(chart.moonSign)}">
-            <span class="chart-big-symbol" aria-hidden="true">☾</span>
-            <span class="value">${chart.moonSign}</span>
+            <span class="chart-big-symbol" aria-hidden="true">${zodiacIconHtml(chart.moonSign, 'zodiac-icon zodiac-icon-hero')}</span>
+            <span class="value">${escapeHtml(zodiacDisplayName(chart.moonSign))}</span>
             <span class="label">Эмоции</span>
           </div>
           <div class="chart-big-item" aria-label="Образ: ${escapeHtml(chart.ascendant)}">
-            <span class="chart-big-symbol" aria-hidden="true">↑</span>
-            <span class="value">${chart.ascendant}</span>
+            <span class="chart-big-symbol" aria-hidden="true">${zodiacIconHtml(chart.ascendant, 'zodiac-icon zodiac-icon-hero')}</span>
+            <span class="value">${escapeHtml(zodiacDisplayName(chart.ascendant))}</span>
             <span class="label">Образ</span>
           </div>
         </div>
@@ -2268,9 +2320,9 @@
       const retro = p.retro ? '℞' : '';
       return `
         <div class="chart-row">
-          <span class="chart-row-sym">${p.symbol}</span>
+          <span class="chart-row-sym">${planetIconHtml(p, 'planet-icon planet-icon-row')}</span>
           <span class="chart-row-name">${p.name}</span>
-          <span class="chart-row-sign">${p.sign.symbol} ${p.sign.name}</span>
+          <span class="chart-row-sign">${zodiacIconHtml(p.sign.name, 'zodiac-icon zodiac-icon-row')}<span>${escapeHtml(p.sign.name)}</span></span>
           <span class="chart-row-deg">${p.dms}${retro}</span>
         </div>`;
     }).join('');
@@ -4302,7 +4354,10 @@
       // Не флипаем по клику на кнопки внутри hero-card-actions
       if (e.target && e.target.closest && e.target.closest('button, a, input, select, textarea')) return;
       const cur = card.dataset.state || 'back';
-      card.dataset.state = cur === 'back' ? 'flipped' : 'back';
+      const next = cur === 'back' ? 'flipped' : 'back';
+      card.dataset.state = next;
+      card.setAttribute('aria-label', next === 'flipped' ? 'Нажми, чтобы закрыть карту' : 'Нажми, чтобы открыть карту');
+      $('#heroCard')?.setAttribute('data-revealed', next === 'flipped' ? 'true' : 'false');
     };
     card.addEventListener('click', onToggle);
     // Клавиатура (Enter/Space) — у карты tabindex=0

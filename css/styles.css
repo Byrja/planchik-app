@@ -654,17 +654,21 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .profile-astro-head { display: flex; align-items: center; gap: 8px; color: var(--gold-2); font-size: 13px; margin-bottom: 10px; }
 .profile-astro-head span { filter: drop-shadow(0 0 12px rgba(212,175,55,0.45)); }
-.profile-astro-badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.profile-astro-badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .profile-astro-badge {
-  display: grid;
-  gap: 3px;
-  padding: 9px 8px;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 5px 9px;
   border-radius: 12px;
   background: rgba(255,255,255,0.04);
   text-align: center;
 }
-.profile-astro-badge small { color: var(--ink-mute); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
-.profile-astro-badge b { color: var(--ink); font-size: 13px; line-height: 1.2; }
+.profile-astro-symbol { color: var(--gold-2); font-family: var(--serif); font-size: 24px; line-height: 1; }
+.profile-astro-badge small { color: var(--ink-mute); font-size: 11px; letter-spacing: 0.01em; }
+.profile-astro-badge b { color: var(--ink); font-family: var(--serif); font-size: 14px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .profile-astro-meta { margin-top: 9px; color: var(--ink-mute); font-size: 11px; text-align: center; line-height: 1.35; }
 .profile-field { display: flex; flex-direction: column; gap: 4px; }
 .profile-field label { font-size: 12px; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 1px; }
@@ -832,11 +836,12 @@ body.tg-desktop .app { padding-bottom: calc(100px + env(safe-area-inset-bottom, 
 .chart-empty { text-align:center; color: var(--ink-mute); padding: 24px 12px; }
 .chart-empty svg { margin: 0 auto 12px; display: block; color: var(--gold); opacity: .8; }
 .chart-empty p { font-size: 14px; line-height: 1.5; margin-bottom: 16px; }
-.chart-summary { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-.chart-big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-.chart-big-item { display: flex; flex-direction: column; gap: 4px; }
-.chart-big-item .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-mute); }
-.chart-big-item .value { font-size: 18px; font-weight: 600; color: var(--gold); }
+.chart-summary { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; padding: 14px; margin-bottom: 16px; }
+.chart-big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: center; }
+.chart-big-item { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px; border-radius: 12px; background: rgba(255,255,255,.025); }
+.chart-big-symbol { color: var(--gold-2); font-family: var(--serif); font-size: 28px; line-height: 1; }
+.chart-big-item .label { font-size: 11px; letter-spacing: .01em; color: var(--ink-mute); }
+.chart-big-item .value { font-family: var(--serif); font-size: 17px; font-weight: 600; line-height: 1.15; color: var(--ink); overflow-wrap: anywhere; }
 .chart-meta { text-align: center; font-size: 12px; color: var(--ink-mute); margin-top: 12px; }
 .chart-h3 { font-size: 14px; font-weight: 600; margin: 18px 0 10px; color: var(--ink); }
 .chart-planets, .chart-aspects { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 16px; overflow: hidden; }

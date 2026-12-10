@@ -1524,23 +1524,27 @@
   function chartBadgeParts(chart) {
     if (!chart) return [];
     return [
-      chart.sunSign ? { label: '☉ Солнце', value: chart.sunSign } : null,
-      chart.moonSign ? { label: '☾ Луна', value: chart.moonSign } : null,
-      chart.ascendant ? { label: 'ASC', value: chart.ascendant } : null,
+      chart.sunSign ? { symbol: '☉', label: 'Характер', value: chart.sunSign } : null,
+      chart.moonSign ? { symbol: '☾', label: 'Эмоции', value: chart.moonSign } : null,
+      chart.ascendant ? { symbol: '↑', label: 'Образ', value: chart.ascendant } : null,
     ].filter(Boolean);
   }
 
   function chartTileSignature(chart) {
     const parts = chartBadgeParts(chart);
     if (!parts.length) return '';
-    return parts.map((p) => `${p.label === 'ASC' ? 'ASC ' : ''}${p.value}`).join(' · ');
+    return parts.map((p) => `${p.symbol} ${p.value}`).join(' · ');
   }
 
   function renderProfileChartStatus() {
     const chart = state.backendChart.chart;
     if (!chart) return '';
     const badges = chartBadgeParts(chart).map((p) => `
-      <span class="profile-astro-badge"><small>${escapeHtml(p.label)}</small><b>${escapeHtml(p.value)}</b></span>`).join('');
+      <span class="profile-astro-badge" aria-label="${escapeHtml(p.label)}: ${escapeHtml(p.value)}">
+        <span class="profile-astro-symbol" aria-hidden="true">${escapeHtml(p.symbol)}</span>
+        <b>${escapeHtml(p.value)}</b>
+        <small>${escapeHtml(p.label)}</small>
+      </span>`).join('');
     const meta = [chart.birthDate, chart.birthTime, chart.birthPlace].filter(Boolean).map(escapeHtml).join(' · ');
     return `<div class="profile-astro-status">
       <div class="profile-astro-head"><span>✦</span><strong>Натальная карта создана</strong></div>
@@ -2222,17 +2226,20 @@
     root.innerHTML = `
       <div class="chart-summary">
         <div class="chart-big">
-          <div class="chart-big-item">
-            <span class="label">Солнце</span>
+          <div class="chart-big-item" aria-label="Характер: ${escapeHtml(chart.sunSign)}">
+            <span class="chart-big-symbol" aria-hidden="true">☉</span>
             <span class="value">${chart.sunSign}</span>
+            <span class="label">Характер</span>
           </div>
-          <div class="chart-big-item">
-            <span class="label">Луна</span>
+          <div class="chart-big-item" aria-label="Эмоции: ${escapeHtml(chart.moonSign)}">
+            <span class="chart-big-symbol" aria-hidden="true">☾</span>
             <span class="value">${chart.moonSign}</span>
+            <span class="label">Эмоции</span>
           </div>
-          <div class="chart-big-item">
-            <span class="label">Асцендент</span>
+          <div class="chart-big-item" aria-label="Образ: ${escapeHtml(chart.ascendant)}">
+            <span class="chart-big-symbol" aria-hidden="true">↑</span>
             <span class="value">${chart.ascendant}</span>
+            <span class="label">Образ</span>
           </div>
         </div>
         <p class="chart-meta">${elements}</p>

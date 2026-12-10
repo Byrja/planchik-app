@@ -296,7 +296,7 @@
   function renderDailyCardPriceLabels(card = state.dailyCard) {
     const isCached = hasCachedDailyCardInterpret(card);
     const teaserBtn = $('#dailyCardDeepBtn');
-    if (teaserBtn) teaserBtn.textContent = isCached ? 'Личный разбор открыт' : `Разобрать мой день · ${DAILY_CARD_INTERPRET_COST} маны`;
+    if (teaserBtn) teaserBtn.textContent = isCached ? 'Углублённый разбор открыт' : `Углубить карту · ${DAILY_CARD_INTERPRET_COST} маны`;
     const heroBtn = $('#btnHeroAi');
     if (heroBtn && !heroBtn.classList.contains('is-loading')) {
       let icon = heroBtn.querySelector('.hero-ai-btn-icon');
@@ -308,7 +308,7 @@
       }
       icon.textContent = '✨';
       heroBtn.appendChild(icon);
-      heroBtn.append(` ${isCached ? 'Личный разбор открыт' : `Применить к моему дню · ${DAILY_CARD_INTERPRET_COST} маны`}`);
+      heroBtn.append(` ${isCached ? 'Углублённый разбор открыт' : `Углубить толкование · ${DAILY_CARD_INTERPRET_COST} маны`}`);
     }
   }
 
@@ -410,7 +410,7 @@
     }
     const list = $('#starsPackList');
     if (list) {
-      list.innerHTML = packs.map((pack) => `<button type="button" class="stars-pack-row" data-stars-topup><span><strong>${escapeHtml(pack.label || (pack.mana + ' маны'))}</strong><small>пополнение единого баланса</small></span><b>${pack.stars} ⭐</b></button>`).join('');
+      list.innerHTML = packs.map((pack) => `<button type="button" class="stars-pack-row" data-stars-topup><span><strong>${escapeHtml(pack.label || (pack.mana + ' маны'))}</strong><small>7 маны за углубление · хватит на ${Math.floor(pack.mana / DAILY_CARD_INTERPRET_COST)}×</small></span><b>${pack.stars} ⭐</b></button>`).join('');
       list.querySelectorAll('[data-stars-topup]').forEach((btn) => { btn.onclick = openStarsTopup; });
     }
     renderReferralManaCard();
@@ -3098,7 +3098,6 @@
     if (total !== null && total < DAILY_CARD_INTERPRET_COST) {
       renderHeroAiLimit(slot, { error: 'insufficient_mana', message: `Нужно ${DAILY_CARD_INTERPRET_COST} маны. Не хватает ${DAILY_CARD_INTERPRET_COST - total}.` });
       btn.classList.add('is-active');
-      openStarsTopup();
       return;
     }
 
@@ -3129,7 +3128,9 @@
           btn.classList.add('is-active');
           return;
         }
-        throw new Error(data.error || 'fail');
+        renderHeroAiError(slot, data);
+        btn.classList.add('is-active');
+        return;
       }
       updateFeatureBalance('daily_card_interpret', data);
       try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) {}
@@ -3137,8 +3138,8 @@
       btn.classList.add('is-active');
       renderDailyCardPriceLabels(c);
     } catch (e) {
-      if (orig) orig.textContent = '⚠️';
-      setTimeout(() => { if (orig) orig.textContent = '✨'; }, 2500);
+      renderHeroAiError(slot, { error: 'network_error' });
+      btn.classList.add('is-active');
     } finally {
       btn.disabled = false;
       btn.classList.remove('is-loading');
@@ -3149,23 +3150,64 @@
   function renderHeroAiLimit(slot, data = {}) {
     const insufficientMana = data && data.error === 'insufficient_mana';
     const text = insufficientMana
-      ? escapeHtml(data.message || 'Не хватает маны для AI-расшифровки.')
-      : 'Расшифровка карты дня уже использована сегодня. Сброс в полночь UTC.';
-    const cta = insufficientMana ? 'Пополнить ману за Stars' : 'Пополнить ману';
+      ? `${escapeHtml(data.message || 'Не хватает маны для углублённого разбора.')} Мана не списана.`
+      : 'Углублённый разбор карты дня уже использован сегодня. Сброс в полночь UTC. Мана не списана.';
     slot.innerHTML = `
-      <div class="hero-ai-card ai-limit-box">
+      <div class="hero-ai-card ai-limit-box" role="status">
         <p>${text}</p>
-        <button type="button" class="btn btn-gold" data-stars-topup>${cta}</button>
+        ${insufficientMana ? '<button type="button" class="btn btn-gold" data-stars-topup>Посмотреть пакеты маны</button>' : ''}
       </div>`;
     slot.hidden = false;
     const btn = slot.querySelector('[data-stars-topup]');
-    if (btn) btn.onclick = openStarsTopup;
+    if (btn) btn.onclick = openStarsPanel;
+  }
+
+  function renderHeroAiError(slot, data = {}) {
+    const code = String(data.error || 'unknown');
+    const needsTelegram = code === 'no_initData' || code === 'invalid_initData';
+    const needsBotStart = code === 'user_not_found';
+    const refunded = code === 'llm_failed';
+    const uncertain = code === 'network_error' || code === 'unknown';
+    const title = needsTelegram
+      ? 'Разбор доступен внутри Telegram'
+      : needsBotStart ? 'Сначала запусти бота' : refunded ? 'Не удалось создать разбор' : 'Не удалось открыть разбор';
+    const message = needsTelegram
+      ? 'Открой мини-приложение из бота — так Telegram безопасно подтвердит аккаунт и баланс. Мана не списана.'
+      : needsBotStart
+        ? 'Запусти бота один раз, затем вернись к карте. Мана не списана.'
+        : refunded
+          ? 'Сервис не смог создать разбор. Мана возвращена на баланс; можно безопасно попробовать ещё раз.'
+          : uncertain
+            ? 'Статус списания проверить не удалось. Проверь связь и попробуй ещё раз: повторный запрос не приведёт к двойному списанию маны.'
+            : 'Запрос не выполнен. Мана не списана; можно безопасно попробовать ещё раз.';
+    const cta = needsTelegram || needsBotStart ? 'Открыть бота' : 'Попробовать снова';
+    slot.innerHTML = `
+      <div class="hero-ai-card ai-limit-box" role="alert">
+        <div class="hero-ai-header"><span aria-hidden="true">↻</span> ${title}</div>
+        <p>${message}</p>
+        <button type="button" class="btn btn-gold" data-hero-ai-recover>${cta}</button>
+      </div>`;
+    slot.hidden = false;
+    const recover = slot.querySelector('[data-hero-ai-recover]');
+    if (!recover) return;
+    recover.onclick = needsTelegram || needsBotStart
+      ? () => openBotLink(BOT_PROFILE_START_URL)
+      : () => {
+          slot.hidden = true;
+          slot.innerHTML = '';
+          handleHeroAiInterpret();
+        };
   }
 
   function renderHeroAi(slot, d) {
+    const charged = Number(d && d.manaCost) > 0;
+    const status = charged
+      ? `Списано ${Number(d.manaCost)} маны · Сохранено в истории`
+      : 'Сохранено в истории';
     slot.innerHTML = `
       <div class="hero-ai-card">
         <div class="hero-ai-header"><span aria-hidden="true">🔮</span> Глубинный разбор</div>
+        <p class="hero-ai-payment-status">${status}</p>
         <p class="hero-ai-meaning">${escapeHtml(d.meaning || '')}</p>
         ${d.advice ? `<p class="hero-ai-line"><span class="hero-ai-label">Совет дня:</span> ${escapeHtml(d.advice)}</p>` : ''}
         ${d.warning ? `<p class="hero-ai-line"><span class="hero-ai-label">Осторожно:</span> ${escapeHtml(d.warning)}</p>` : ''}

@@ -5,14 +5,21 @@ test.describe('release smoke: home, onboarding and relocated surfaces', () => {
     await page.goto('/');
   });
 
-  test('fresh user sees a clear free result and optional personal upgrade', async ({ page }) => {
+  test('fresh user sees a clear free result and honest optional deep dive', async ({ page }) => {
+    await page.route('**/api/arc/card-interpret', async (route) => {
+      await route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'no_initData' }) });
+    });
     await expect(page.locator('.onb-action')).toHaveText('Открыть бесплатную карту');
     await expect(page.locator('.onb-note')).toContainText('только если захочешь');
     await page.locator('.onb-action').click();
     await expect(page.locator('#heroCard')).toBeVisible();
     await expect(page.locator('.hero-card-eyebrow')).toHaveText('Бесплатная карта дня');
     await expect(page.locator('#btnReadingToggle')).toContainText('бесплатно');
-    await expect(page.locator('#btnHeroAi')).toContainText('Применить к моему дню · 7 маны');
+    await expect(page.locator('.hero-ai-offer')).toContainText('смысл карты в контексте дня, конкретный совет и возможная ловушка');
+    await expect(page.locator('#btnHeroAi')).toContainText('Углубить толкование · 7 маны');
+    await page.locator('#btnHeroAi').click();
+    await expect(page.locator('#heroAiReading')).toContainText('Разбор доступен внутри Telegram');
+    await expect(page.locator('#heroAiReading')).toContainText('Открыть бота');
   });
 
   test('onboarding traps keyboard focus and releases the app after dismissal', async ({ page }) => {

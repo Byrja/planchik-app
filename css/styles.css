@@ -255,6 +255,13 @@ input, textarea, select { font: inherit; color: inherit; }
   color: var(--gold-2);
 }
 .hero-ai-btn.is-loading { opacity: 0.7; pointer-events: none; }
+.hero-ai-offer {
+  margin: 0 0 10px;
+  color: var(--ink-dim);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
 
 .hero-ai-reading { margin: 0 0 8px 0; }
 .hero-ai-reading[hidden] { display: none; }

@@ -82,7 +82,9 @@
       link.dataset.arcStyles = 'true';
       link.href = `css/arc-styles.css${APP_ASSET_VERSION ? `?v=${encodeURIComponent(APP_ASSET_VERSION)}` : ''}`;
       link.onload = resolve;
-      link.onerror = () => { link.remove(); reject(new Error('asset_load_failed:css/arc-styles.css')); };
+      // Cards remain usable with the base product styles. A transient stylesheet
+      // failure must not turn local card data into a full-screen network error.
+      link.onerror = () => { link.remove(); resolve(); };
       // Keep the portal's legacy bundle before the final product-wide visual
       // layer so Cards inherits the same shell and tokens as every other tab.
       const finalVisualLayer = document.querySelector('link[data-modern-refresh]');
@@ -98,9 +100,11 @@
       }, 12000);
       script.src = `${src}${APP_ASSET_VERSION ? `?v=${encodeURIComponent(APP_ASSET_VERSION)}` : ''}`;
       script.async = false;
+      script.dataset.arcScript = src;
       script.onload = () => { clearTimeout(timeoutId); resolve(); };
       script.onerror = () => {
         clearTimeout(timeoutId);
+        script.remove();
         reject(new Error(`asset_load_failed:${src}`));
       };
       document.head.appendChild(script);
@@ -112,11 +116,19 @@
       // Deck data is independent and can load in parallel. The minor arcana
       // extends the major arcana, and the controller needs every deck loaded,
       // so keep only those two dependency edges sequential.
-      arcBundlePromise = Promise.all([
-        loadArcStyles(),
-        ...ARC_DECK_BUNDLE.map(loadScript),
-      ]).then(() => loadScript('js/arc-tarot-minor.js'))
-        .then(() => loadScript('js/arc-app.js'))
+      const loadBundle = () => Promise.all([
+          loadArcStyles(),
+          ...ARC_DECK_BUNDLE.map(loadScript),
+        ]).then(() => loadScript('js/arc-tarot-minor.js'))
+          .then(() => loadScript('js/arc-app.js'));
+      arcBundlePromise = loadBundle()
+        .catch(async () => {
+          // A deploy edge or mobile handover can interrupt one optional asset.
+          // Recover once without making the user press “Retry”.
+          document.querySelectorAll('script[data-arc-script]').forEach(node => node.remove());
+          await new Promise(resolve => setTimeout(resolve, 300));
+          return loadBundle();
+        })
         .then(() => {
         if (!window.ArcApp) throw new Error('arc_app_missing');
         return window.ArcApp;

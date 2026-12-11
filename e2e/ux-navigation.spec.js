@@ -136,3 +136,17 @@ test('Arc pending, durable retry and rapid tab switching never steal navigation'
   await route(page, 'arc');
   await expect(page.locator('#arcLoadStatus')).toBeHidden();
 });
+
+test('Arc automatically recovers from one transient bundle failure', async ({ page }) => {
+  let requests = 0;
+  await page.route('**/js/arc-app.js*', async r => {
+    requests++;
+    if (requests === 1) return r.abort('failed');
+    await r.continue();
+  });
+  await start(page);
+  await page.locator('[data-tab="arc"]').click();
+  await expect(page.locator('#arcSpreadTabs')).toBeVisible();
+  expect(requests).toBe(2);
+  await expect(page.locator('#arcLoadRetry')).toHaveCount(0);
+});

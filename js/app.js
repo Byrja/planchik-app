@@ -695,7 +695,8 @@
       const el = $('#' + id);
       if (el) roots[screen].appendChild(el);
     });
-    move('arc', ['arcFeatures', 'arcPortal']);
+    // The Cards header/content is the primary surface; secondary tools follow it.
+    move('arc', ['arcPortal', 'arcFeatures']);
     move('stars', ['panelStars']);
     move('history', ['panelHistory', 'historyReadingModal']);
     move('profile', ['panelProfile', 'panelChart', 'panelCompat', 'panelMoon', 'panelForecast', 'panelBiorhythm', 'profileFeatures']);
@@ -853,10 +854,16 @@
   // -- User chip --------------------------------------------
   function renderUser() {
     const el = $('#userChip');
+    const initial = (state.user.name && state.user.name[0] || '✦').toUpperCase();
+    el.innerHTML = `<span id="userAvatar" aria-hidden="true">${escapeHtml(initial)}</span>`;
     if (state.user.photo) {
-      el.innerHTML = `<img src="${escapeHtml(state.user.photo)}" alt="">`;
-    } else {
-      $('#userAvatar').textContent = (state.user.name[0] || '⚜').toUpperCase();
+      const img = document.createElement('img');
+      img.src = state.user.photo;
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      img.onload = () => { const fallback = $('#userAvatar'); if (fallback) fallback.hidden = true; };
+      img.onerror = () => { img.remove(); const fallback = $('#userAvatar'); if (fallback) fallback.hidden = false; };
+      el.appendChild(img);
     }
   }
 
@@ -3747,17 +3754,21 @@
   function normalizeBackendHistoryItem(it) {
     const payload = it && it.payload ? it.payload : {};
     const type = it.type || payload.type || 'tarot';
+    const isDailyCard = payload.source === 'daily_card_ai';
+    const rawCards = Array.isArray(payload.cards) && payload.cards.length
+      ? payload.cards
+      : (isDailyCard && payload.card ? [{ id: payload.card, name: payload.card, reversed: payload.orientation === 'reversed' }] : []);
     return {
       id: it.id,
       type,
       ts: new Date(it.created_at || Date.now()).getTime(),
       deck: payload.deck || 'tarot',
       spread: type === 'dream' ? 'dream' : (payload.spread || 'one'),
-      question: it.subtitle || payload.question || payload.dream || '',
+      question: isDailyCard ? '' : (it.subtitle || payload.question || payload.dream || ''),
       dream: payload.dream || '',
       mood: payload.mood || '',
       mode: payload.mode || '',
-      cards: (payload.cards || []).map((c) => ({
+      cards: rawCards.map((c) => ({
         id: c.id || c.name || '',
         name: c.name || c.id || '?',
         reversed: !!c.reversed,
@@ -4021,21 +4032,14 @@
         </section>`;
     }).join('');
 
-    // Вешаем обработчики кликов на расклады (раскрытие)
+    // Open the complete saved reading. Inline expansion looked like a dead tap
+    // for records without extra chip data.
     groupsEl.querySelectorAll('.arc-history-item').forEach(el => {
       el.addEventListener('click', (e) => {
-        // Не раскрываем если клик по кнопке внутри
         if (e.target.closest('button, a')) return;
-        const idx = el.dataset.idx;
-        if (idx === undefined) return;
-        if (_historyExpanded.has(idx)) {
-          _historyExpanded.delete(idx);
-          el.classList.remove('is-expanded');
-        } else {
-          _historyExpanded.add(idx);
-          el.classList.add('is-expanded');
-        }
-        haptic && haptic('light');
+        const historyId = el.dataset.historyId;
+        const idx = allItems.findIndex((item) => String(item.id) === String(historyId));
+        if (idx >= 0) openHistoryReading(idx);
       });
     });
 
@@ -4043,8 +4047,9 @@
     groupsEl.querySelectorAll('[data-history-open]').forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
-        const idx = Number(btn.getAttribute('data-history-open'));
-        if (!Number.isNaN(idx)) openHistoryReading(idx);
+        const historyId = btn.getAttribute('data-history-open');
+        const idx = allItems.findIndex((item) => String(item.id) === String(historyId));
+        if (idx >= 0) openHistoryReading(idx);
       };
     });
   }
@@ -4289,7 +4294,7 @@
       <div class="arc-history-details">
         <div class="arc-history-note">${escapeHtml(h.summary || 'Разбор сна сохранён.')}</div>
         <div class="arc-history-note">Режим: ${escapeHtml(dreamModeLabel(h.mode))}${h.mood ? ` · настроение: ${escapeHtml(h.mood)}` : ''}</div>
-        <button type="button" class="arc-history-open-full" data-history-open="${origIdx}">🌘 Открыть сонник полностью</button>
+        <button type="button" class="arc-history-open-full" data-history-open="${escapeHtml(String(h.id))}">🌘 Открыть сонник полностью</button>
       </div>
     ` : cards.length > 0 ? `
       <div class="arc-history-details">
@@ -4310,11 +4315,11 @@
             </div>
           </div>
         `;}).join('')}
-        <button type="button" class="arc-history-open-full" data-history-open="${origIdx}">✦ Открыть расклад полностью</button>
+        <button type="button" class="arc-history-open-full" data-history-open="${escapeHtml(String(h.id))}">✦ Открыть расклад полностью</button>
       </div>
     ` : '';
 
-    return `<li class="arc-history-item${_historyExpanded.has(String(origIdx)) ? ' is-expanded' : ''}" data-idx="${origIdx}">
+    return `<li class="arc-history-item${_historyExpanded.has(String(origIdx)) ? ' is-expanded' : ''}" data-idx="${origIdx}" data-history-id="${escapeHtml(String(h.id))}">
       <div class="arc-history-item-header">
         <span class="arc-history-spread"><span class="arc-history-spread-icon">${escapeHtml(icon)}</span>${escapeHtml(label)}</span>
         <span class="arc-history-date">${dateStr}</span>

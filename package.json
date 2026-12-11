@@ -2,7 +2,7 @@
   "name": "gadalka-mini-app",
   "private": true,
   "type": "module",
-  "version": "3.231.0",
+  "version": "3.233.0",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
     "test:e2e": "playwright test",

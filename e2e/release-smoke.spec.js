@@ -82,3 +82,62 @@ test.describe('release smoke: home, onboarding and relocated surfaces', () => {
     await expect(page.locator('#panelHistory')).toBeVisible();
   });
 });
+
+test.describe('release smoke: Telegram identity and saved history', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/js/vendor/telegram-web-app.js*', async (route) => {
+      await route.fulfill({
+        contentType: 'application/javascript',
+        body: `window.Telegram={WebApp:{initData:'signed-test-data',initDataUnsafe:{user:{id:74001,first_name:'Гена',username:'goose_test',photo_url:'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64"%3E%3Crect width="64" height="64" fill="%23b58b43"/%3E%3C/svg%3E'}},themeParams:{},ready(){},expand(){},disableVerticalSwipes(){},setHeaderColor(){},setBackgroundColor(){},onEvent(){},openTelegramLink(){},HapticFeedback:{impactOccurred(){},notificationOccurred(){}},BackButton:{show(){},hide(){},onClick(){}},MainButton:{show(){},hide(){},setParams(){},onClick(){},offClick(){}}}};`,
+      });
+    });
+    await page.route('**/api/history*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          items: [{
+            id: 44,
+            type: 'tarot',
+            title: 'Карта дня: Иерофант',
+            subtitle: '2026-12-11 · прямая',
+            payload: { source: 'daily_card_ai', card: 'Иерофант', orientation: 'upright' },
+            interpretation: 'Проверенный путь помогает двигаться увереннее.',
+            created_at: '2026-12-11T07:17:06.697Z',
+          }],
+        }),
+      });
+    });
+    await page.goto('/');
+    if (await page.locator('#onboarding').isVisible()) await page.locator('.onb-skip').click();
+  });
+
+  test('uses the Telegram photo and keeps a visible initial as an image fallback', async ({ page }) => {
+    const image = page.locator('#userChip img');
+    const fallback = page.locator('#userAvatar');
+    await expect(image).toBeVisible();
+    await expect(fallback).toBeHidden();
+    await expect(fallback).toHaveText('Г');
+
+    await image.evaluate((element) => element.dispatchEvent(new Event('error')));
+    await expect(image).toHaveCount(0);
+    await expect(fallback).toBeVisible();
+    await expect(fallback).toHaveText('Г');
+  });
+
+  test('puts the Cards surface before Dreambook and opens a saved daily card', async ({ page }) => {
+    await page.locator('[data-tab="arc"]').click();
+    const order = await page.locator('#screen-arc').evaluate((root) =>
+      [...root.children].map((element) => element.id).filter(Boolean));
+    expect(order.indexOf('arcPortal')).toBeLessThan(order.indexOf('arcFeatures'));
+
+    await page.locator('[data-tab="history"]').click();
+    const item = page.locator('.arc-history-item').first();
+    await expect(item).toContainText('Иерофант');
+    await item.click();
+    await expect(page.locator('#historyReadingModal')).toBeVisible();
+    await expect(page.locator('#historyReadingCards')).toContainText('Иерофант');
+    await expect(page.locator('#historyReadingSummary')).toContainText('Проверенный путь');
+  });
+});

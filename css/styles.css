@@ -2782,6 +2782,21 @@ button, .btn, .quick-tile, .bottom-tab, .panel-close { touch-action: manipulatio
 .daily-journal-disclosure { margin: 16px 0; border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; }
 .daily-journal-disclosure > summary { cursor: pointer; padding: 16px 0; font-size: 14px; }
 #dailyJournalDisclosure #dailyJournal { margin: 0; }
+#dailyJournal #homeDayBtn {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 72px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  text-align: left;
+}
+#dailyJournal #homeDayBtn > img { grid-area: 1 / 1 / 3 / 2; }
+#dailyJournal #homeDayBtn > strong,
+#dailyJournal #homeDayBtn > small { grid-column: 2; }
 #arcFeatures { margin: 12px 0; }
 #arcFeatures > button {
   display: grid; grid-template-columns: auto 1fr auto; column-gap: 12px;

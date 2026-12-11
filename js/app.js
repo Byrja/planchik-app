@@ -374,7 +374,8 @@
     const meta = $('#starsTileMeta');
     if (meta) meta.textContent = tileText;
     const homeMeta = $('#homeManaMeta');
-    if (homeMeta) homeMeta.textContent = mana ? `${total} маны` : 'Баланс —';
+    if (homeMeta) homeMeta.textContent = mana ? String(total) : '—';
+    if (homeMeta) homeMeta.closest('button')?.setAttribute('aria-label', mana ? `Баланс: ${total} маны. Открыть магазин` : 'Открыть магазин маны');
     const homeSub = $('#homeManaSub');
     if (homeSub) homeSub.textContent = mana ? 'открыть магазин' : packRange;
     const badge = $('#starsCount');

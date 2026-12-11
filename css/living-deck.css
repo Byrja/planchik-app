@@ -386,6 +386,29 @@ body.onboarding-open { overflow: hidden; }
 .bottom-tab.is-active { background: rgba(217,184,102,.12); color: var(--gold-2); }
 .screen-root { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
 
+/* Final mobile contract: the loaded-last theme owns responsive shell geometry. */
+.bottom-tabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.bottom-tab {
+  min-width: 0;
+  overflow: hidden;
+}
+.bottom-tab > span:not(.bottom-tab-badge) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#screen-day .home-primary-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#screen-day .home-primary-row .home-primary-btn {
+  min-width: 0;
+}
+
 input,
 textarea,
 select,

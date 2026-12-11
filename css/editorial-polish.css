@@ -471,7 +471,7 @@ body {
 .bottom-tab svg { width: 19px; height: 19px; stroke-width: 1.55; }
 .bottom-tab-star { font-size: 17px; filter: grayscale(1); }
 .bottom-tab[data-tab="stars"] { display: none; }
-.bottom-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bottom-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .bottom-tab.is-active {
   color: #ddc69d;
   background: rgba(213, 189, 148, .07);

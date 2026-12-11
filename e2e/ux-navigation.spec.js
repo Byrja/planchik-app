@@ -48,6 +48,21 @@ test('Home hierarchy and relocated features remain reachable', async ({ page }) 
   await expect(page.locator('#heroCard')).toBeHidden();
   await expect(page.locator('#screen-day .home-primary-btn:visible')).toHaveCount(3);
   await expect(page.locator('#homeManaCard')).toBeVisible();
+  await expect(page.locator('#homeManaMeta')).toHaveText('—');
+  const navBoxes = await page.locator('.bottom-tab').evaluateAll(nodes => nodes.map(node => {
+    const box = node.getBoundingClientRect();
+    return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+  }));
+  expect(navBoxes).toHaveLength(5);
+  expect(new Set(navBoxes.map(box => Math.round(box.top))).size).toBe(1);
+  expect(Math.max(...navBoxes.map(box => box.right))).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+  const [loveBox, dreamBox] = await Promise.all([
+    page.locator('#homeLoveBtn').boundingBox(),
+    page.locator('#homeDreamBtn').boundingBox(),
+  ]);
+  expect(Math.abs(loveBox.y - dreamBox.y)).toBeLessThan(2);
+  const headerRight = await page.locator('.app-header-row').evaluate(node => node.getBoundingClientRect().right);
+  expect(headerRight).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   await page.locator('#dailyCardTeaser').click();
   await route(page, 'daily', 'home');
   await page.locator('#dailyClose').click();

@@ -2767,10 +2767,10 @@ button, .btn, .quick-tile, .bottom-tab, .panel-close { touch-action: manipulatio
 .app-header-row > div:first-child { margin-right: auto; }
 .app-header .app-title { font-size: 26px; }
 .app-header .app-user { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; color: var(--ink); cursor: pointer; }
-.app-header #homeManaCard { display: flex; flex: 0 1 auto; width: auto; min-height: 44px; margin: 0; padding: 8px 10px; border-radius: 22px; gap: 5px; }
+.app-header #homeManaCard { display: flex; flex: 0 0 auto; width: auto; max-width: 76px; min-height: 44px; margin: 0; padding: 8px 10px; border-radius: 22px; gap: 5px; overflow: hidden; }
 .app-header #homeManaCard .home-mana-orb { width: auto; height: auto; font-size: 15px; background: none; }
 .app-header #homeManaCard strong, .app-header #homeManaSub { display: none; }
-.app-header #homeManaMeta { font-size: 12px; white-space: nowrap; color: var(--gold); }
+.app-header #homeManaMeta { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; white-space: nowrap; color: var(--gold); }
 #screen-day .home-primary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
 #screen-day .home-primary-row { display: contents; }
 #screen-day .home-primary-btn { min-height: 80px; padding: 12px; background: rgba(255,255,255,.035); border: 1px solid var(--line); box-shadow: none; }
@@ -2826,12 +2826,12 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 #screen-day .today-wow-btn:first-child{background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#161225;border-color:transparent}
 #screen-day .home-profile-state{margin:12px 0;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.035)}
 #screen-day .home-primary{grid-template-columns:1fr;gap:8px}
-#screen-day .home-primary-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#screen-day .home-primary-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #screen-day .home-primary-main{min-height:64px}
 #screen-day .home-primary-btn{min-height:72px;border-radius:16px}
 #screen-day .home-primary-btn small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #screen-day #dailyCardTeaser{min-height:0;padding:14px;border-radius:20px;background:linear-gradient(145deg,rgba(212,175,55,.15),rgba(20,18,41,.92))}
-@media(max-width:359px){#screen-day,#screen-arc,#screen-stars,#screen-history,#screen-profile{padding-inline:12px}#screen-day>.app-header{margin-inline:-12px;padding-inline:12px}#screen-day .home-primary-row{grid-template-columns:1fr}#screen-day .today-wow{padding:15px}}
+@media(max-width:359px){#screen-day,#screen-arc,#screen-stars,#screen-history,#screen-profile{padding-inline:12px}#screen-day>.app-header{margin-inline:-12px;padding-inline:12px}#screen-day .home-primary-row{grid-template-columns:repeat(2,minmax(0,1fr))}#screen-day .home-primary-row .home-primary-btn{grid-template-columns:1fr;grid-template-areas:"ico" "title" "text";align-content:center;justify-items:start;gap:4px;padding:10px}#screen-day .home-primary-row .home-primary-btn>img{width:38px;height:38px}#screen-day .today-wow{padding:15px}}
 
 
 /* Product polish: Mana and History screens. */
@@ -2897,7 +2897,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
 
-/* v3.235: intent-led navigation and dedicated Astrology hub. */
+/* v3.236: intent-led navigation and dedicated Astrology hub. */
 #app > .app-header {
   position: sticky;
   top: 0;

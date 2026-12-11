@@ -57,27 +57,25 @@ test.describe('release smoke: home, onboarding and relocated surfaces', () => {
     await expect(page.locator('#homeAskSubmit')).toBeEnabled();
   });
 
-  test('cards, relocated profile tools, compact balance and journal remain usable', async ({ page }) => {
+  test('readings, Astrology tools, compact balance, profile and history remain usable', async ({ page }) => {
     await page.locator('.onb-skip').click();
     await page.locator('#homeAskBtn').click();
     await page.locator('#homeAskOpenCards').click();
     await expect(page.locator('#arcSpreadTabs')).toBeVisible();
-    for (const [trigger, panel] of [
-      ['#tileChart', '#panelChart'], ['#tileProfile', '#panelProfile'],
-    ]) {
-      await page.locator('[data-tab="profile"]').click();
-      const summary = page.locator('#homeTools summary');
-      if (!(await page.locator('#homeTools').evaluate(e => e.open))) await summary.click();
-      await page.locator(trigger).click();
-      await expect(page.locator(panel)).toBeVisible();
-    }
+
+    await page.locator('[data-tab="astro"]').click();
+    await expect(page.locator('#screen-astro')).toBeVisible();
+    await page.locator('#tileChart').click();
+    await expect(page.locator('#panelChart')).toBeVisible();
+
+    await page.locator('[data-tab="profile"]').click();
+    await expect(page.locator('#panelProfile')).toBeVisible();
+
     await page.locator('[data-tab="home"]').click();
     await page.locator('#homeManaCard').click();
     await expect(page.locator('#panelStars')).toBeVisible();
-    await page.locator('[data-tab="profile"]').click();
-    if (!(await page.locator('#homeTools').evaluate(e => e.open))) await page.locator('#homeTools summary').click();
-    await page.locator('#tileJournal').click();
-    await expect(page.locator('#panelHistory')).toBeHidden();
+    await expect(page.locator('#screen-astro')).toBeVisible();
+
     await page.locator('[data-tab="history"]').click();
     await expect(page.locator('#panelHistory')).toBeVisible();
   });
@@ -126,11 +124,12 @@ test.describe('release smoke: Telegram identity and saved history', () => {
     await expect(fallback).toHaveText('Г');
   });
 
-  test('puts the Cards surface before Dreambook and opens a saved daily card', async ({ page }) => {
+  test('puts Dreambook before the readings catalogue and opens a saved daily card', async ({ page }) => {
     await page.locator('[data-tab="arc"]').click();
     const order = await page.locator('#screen-arc').evaluate((root) =>
       [...root.children].map((element) => element.id).filter(Boolean));
-    expect(order.indexOf('arcPortal')).toBeLessThan(order.indexOf('arcFeatures'));
+    expect(order.indexOf('arcFeatures')).toBeLessThan(order.indexOf('arcPortal'));
+    await expect(page.locator('#arcDreamBtn')).toBeVisible();
 
     await page.locator('[data-tab="history"]').click();
     const item = page.locator('.arc-history-item').first();

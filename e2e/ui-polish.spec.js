@@ -41,8 +41,8 @@ test('cards section does not end with the redundant SEO footer', async ({ page }
 });
 
 test('natal summary uses calm human labels instead of raw planet headings', async ({ page }) => {
-  await page.locator('[data-tab="profile"]').click();
-  const status = page.locator('.profile-astro-status');
+  await page.locator('[data-tab="astro"]').click();
+  const status = page.locator('#homeProfileState');
   await expect(status).toBeVisible();
   await expect(status.getByText('Характер')).toBeVisible();
   await expect(status.getByText('Эмоции')).toBeVisible();
@@ -52,7 +52,7 @@ test('natal summary uses calm human labels instead of raw planet headings', asyn
 });
 
 test('daily card waits face-down for an explicit reveal', async ({ page }) => {
-  await page.locator('#todayCardBtn').click();
+  await page.locator('#dailyCardTeaser').click();
   const card = page.locator('#heroTarotCard');
   const hero = page.locator('#heroCard');
   await expect(card).toHaveAttribute('data-state', 'back');
@@ -68,7 +68,7 @@ test('daily card waits face-down for an explicit reveal', async ({ page }) => {
 
 test('dreambook leads the Cards section above its header', async ({ page }) => {
   await page.locator('[data-tab="arc"]').click();
-  const dream = page.locator('#homeDreamBtn');
+  const dream = page.locator('#arcDreamBtn');
   const header = page.locator('.arc-site-header');
   await expect(dream).toBeVisible();
   await expect(header).toBeVisible();
@@ -76,12 +76,11 @@ test('dreambook leads the Cards section above its header', async ({ page }) => {
   expect(positions[0]?.y).toBeLessThan(positions[1]?.y ?? 0);
 });
 
-test('profile feature grid uses one coherent SVG icon system', async ({ page }) => {
-  await page.locator('[data-tab="profile"]').click();
-  await page.locator('#homeTools > summary').click();
-  const icons = page.locator('#profileFeatures .quick-tile-ico');
-  await expect(icons).toHaveCount(10);
-  await expect(page.locator('#profileFeatures .quick-tile-ico svg')).toHaveCount(10);
+test('Astrology feature grid uses one coherent SVG icon system', async ({ page }) => {
+  await page.locator('[data-tab="astro"]').click();
+  const icons = page.locator('#astroTools .quick-tile-ico:visible');
+  await expect(icons).toHaveCount(5);
+  await expect(page.locator('#astroTools .quick-tile-ico:visible svg')).toHaveCount(5);
   const sizes = await icons.evaluateAll((nodes) => nodes.map((node) => {
     const box = node.getBoundingClientRect();
     return [Math.round(box.width), Math.round(box.height)];

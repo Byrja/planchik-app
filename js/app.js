@@ -106,14 +106,6 @@
       document.head.appendChild(script);
     });
   }
-  function scheduleArcPrefetch() {
-    const start = () => ensureArcBundle().catch(() => {});
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(start, { timeout: 1800 });
-    } else {
-      setTimeout(start, 1200);
-    }
-  }
   function ensureArcBundle() {
     if (window.ArcApp) return Promise.resolve(window.ArcApp);
     if (!arcBundlePromise) {
@@ -684,44 +676,41 @@
     const app = $('#app');
     if (!app || app.dataset.screenShellReady === '1') return;
     const roots = {
-      home: $('#screen-day'), arc: $('#screen-arc'), stars: $('#screen-stars'),
+      home: $('#screen-day'), arc: $('#screen-arc'), astro: $('#screen-astro'),
       history: $('#screen-history'), profile: $('#screen-profile'),
     };
     if (Object.values(roots).some((root) => !root)) return;
+    const appHeader = $('#appHeader');
     Array.from(app.children).forEach((child) => {
-      if (!child.matches('[data-screen-root]')) roots.home.appendChild(child);
+      if (!child.matches('[data-screen-root]') && child !== appHeader) roots.home.appendChild(child);
     });
+    if (appHeader) app.prepend(appHeader);
     const move = (screen, ids) => ids.forEach((id) => {
       const el = $('#' + id);
       if (el) roots[screen].appendChild(el);
     });
-    // The Cards header/content is the primary surface; secondary tools follow it.
-    move('arc', ['arcPortal', 'arcFeatures']);
-    move('stars', ['panelStars']);
+    // Each primary tab owns a single user intention rather than exposing storage buckets.
+    move('arc', ['arcFeatures', 'arcPortal', 'panelDream', 'homeAskFlow']);
+    move('astro', ['astroFeatures', 'todayWow', 'homeProfileState', 'astroTools', 'moonCard',
+      'panelChart', 'panelCompat', 'panelMoon', 'panelForecast', 'panelBiorhythm', 'panelStars']);
     move('history', ['panelHistory', 'historyReadingModal']);
-    move('profile', ['panelProfile', 'panelChart', 'panelCompat', 'panelMoon', 'panelForecast', 'panelBiorhythm', 'profileFeatures']);
-    move('arc', ['panelDream', 'homeAskFlow']);
-    $('#profileAstrology .profile-astrology-content').append($('#todayWow'), $('#homeProfileState'), $('#moonCard'));
-    $('#profileFeatures').append($('#homeTools'));
-    $('#arcFeatures').append($('#homeDreamBtn'));
+    move('profile', ['panelProfile']);
     $('.app-header-row').insertBefore($('#homeManaCard'), $('#userChip'));
     $('#dailyJournalDisclosure').append($('#dailyJournal'));
     // Notes are a follow-up to the reveal, not a detached control above it.
     $('#heroCard').after($('#dailyJournalDisclosure'));
     $('#dailyJournal').prepend($('#homeDayBtn'));
-    $('#todayWow').querySelector('.today-wow-actions').append($('#dailyCardDeepBtn'));
-    $('#dailyCardTeaser .daily-card-teaser-copy').append($('#todayCardBtn'));
     if (tg && tg.BackButton) tg.BackButton.onClick(goBack);
     app.dataset.screenShellReady = '1';
     activateScreen('home', { scroll: false });
   }
 
   const ROUTES = {
-    home: ['home', 'home'], arc: ['arc', 'arc', 'arcPortal'],
-    profile: ['profile', 'profile', 'panelProfile'], chart: ['profile', 'profile', 'panelChart'],
-    compat: ['profile', 'profile', 'panelCompat'], biorhythm: ['profile', 'profile', 'panelBiorhythm'],
-    forecast: ['profile', 'profile', 'panelForecast'], moon: ['profile', 'profile', 'panelMoon'],
-    history: ['history', 'history', 'panelHistory'], stars: ['stars', 'stars', 'panelStars'],
+    home: ['home', 'home'], arc: ['arc', 'arc', 'arcPortal'], astro: ['astro', 'astro'],
+    profile: ['profile', 'profile', 'panelProfile'], chart: ['astro', 'astro', 'panelChart'],
+    compat: ['astro', 'astro', 'panelCompat'], biorhythm: ['astro', 'astro', 'panelBiorhythm'],
+    forecast: ['astro', 'astro', 'panelForecast'], moon: ['astro', 'astro', 'panelMoon'],
+    history: ['history', 'history', 'panelHistory'], stars: ['astro', 'astro', 'panelStars'],
     ask: ['arc', 'arc', 'homeAskFlow'], dream: ['arc', 'arc', 'panelDream'], daily: ['home', 'home', 'heroCard'],
   };
   let currentRoute = 'home';
@@ -742,7 +731,6 @@
     const [screen, tab, panel] = ROUTES[which];
     Object.values(ROUTES).forEach(([, , id]) => { if (id && $('#' + id)) $('#' + id).hidden = id !== panel; });
     $('#dailyCardTeaser').hidden = which === 'daily';
-    $('#profileFeatures').hidden = which !== 'profile';
     $('#arcFeatures').hidden = which !== 'arc';
     document.body.dataset.activeRoute = which;
     setBottomTabActive(tab);
@@ -786,9 +774,6 @@
     wireHistorySearch();
     updateHistoryBadge();
     scheduleBackendHydration();
-    // Прогреваем необязательный портал после первого paint, чтобы «Карты»
-    // открывались без длинного ожидания на первом клике.
-    scheduleArcPrefetch();
 
     if (state.user.startParam === 'mychart') setTimeout(openChartPanel, 50);
 
@@ -3537,10 +3522,12 @@
     $bind('#dailyCardDeepBtn', (e) => { e.stopPropagation(); openDailyCardDeepDive(); });
     $bind('#todayChartBtn',   () => setActiveTab('chart'));
     $bind('#todayCompatBtn',  () => setActiveTab('compat'));
+    $bind('#todayForecastBtn', openForecastPanel);
     $bind('#homeAskBtn',      () => openHomeAskFlow());
     $bind('#homeLoveBtn',     () => openHomeAskFlow('Что сейчас происходит в любви и какой шаг мне сделать?'));
     $bind('#homeDayBtn', openDailyCardDeepDive);
     $bind('#homeDreamBtn',    openDreamPanel);
+    $bind('#arcDreamBtn',     openDreamPanel);
     $bind('#homeManaCard',    openStarsPanel);
     $bind('#homeAskSubmit',  submitHomeAskFlow);
     $bind('#homeAskOpenCards', openGadaniePortal);
@@ -3652,12 +3639,8 @@
   }
 
   // -- BOTTOM TAB BAR ----------------------------------------
-  // Делим app на 4 экрана: home / arc / history / profile
-  // Логика переключения:
-  //  - home: закрыть все panels и arc-portal
-  //  - arc (Карты): открыть arc-portal
-  //  - stars/history/profile: открыть соответствующую панель как единственный активный экран
-  //  - chart/compat: поддерживаются для быстрых тайлов и deep-link навигации
+  // Five intent-led screens: today / readings / astrology / history / profile.
+  // Chart, compatibility and mana remain deep routes inside Astrology.
   function wireBottomTabs() {
     const app = $('#app');
     if (app) app.classList.add('has-bottom-tabs');
@@ -3706,6 +3689,11 @@
       }
       case 'arc': {
         openGadaniePortal();
+        break;
+      }
+      case 'astro': {
+        closeAllPanels();
+        activateScreen('astro');
         break;
       }
       case 'stars': {

@@ -17,50 +17,48 @@ async function route(page, name, tab = name) {
 for (const auth of [false, true]) {
   test(`chart/compat close and Telegram Back restore routes and drafts (${auth ? 'mock auth' : 'guest'})`, async ({ page }) => {
     await start(page, auth, 'mychart');
-    await route(page, 'chart', 'profile');
+    await route(page, 'chart', 'astro');
     await page.locator('#panelChart .panel-close').click();
     await route(page, 'home');
-    await page.locator('#userChip').click();
-    await route(page, 'profile');
-    await page.locator('#profileAstrology > summary').click();
+    await page.locator('[data-tab="astro"]').click();
+    await route(page, 'astro');
     for (let i = 0; i < 5; i++) {
       await page.locator('#todayChartBtn').click();
-      await route(page, 'chart', 'profile');
+      await route(page, 'chart', 'astro');
       if (i % 2) await page.evaluate(() => window.testBack());
       else await page.locator('#panelChart .panel-close').click();
-      await route(page, 'profile');
+      await route(page, 'astro');
     }
     await page.locator('#todayCompatBtn').click();
-    await route(page, 'compat', 'profile');
+    await route(page, 'compat', 'astro');
     if (auth) await page.locator('#compatInput').fill('456');
     else await expect(page.locator('#compatGuestOpen')).toBeVisible();
     await page.evaluate(() => window.testBack());
-    await route(page, 'profile');
+    await route(page, 'astro');
     await page.locator('#todayCompatBtn').click();
     if (auth) await expect(page.locator('#compatInput')).toHaveValue('456');
     await page.locator('#panelCompat .panel-close').click();
-    await route(page, 'profile');
+    await route(page, 'astro');
   });
 }
 
 test('Home hierarchy and relocated features remain reachable', async ({ page }) => {
   await start(page);
-  await expect(page.locator('#todayCardBtn')).toBeVisible();
+  await expect(page.locator('#dailyCardTeaser')).toBeVisible();
   await expect(page.locator('#heroCard')).toBeHidden();
-  await expect(page.locator('#screen-day .home-primary-btn:visible')).toHaveCount(2);
+  await expect(page.locator('#screen-day .home-primary-btn:visible')).toHaveCount(3);
   await expect(page.locator('#homeManaCard')).toBeVisible();
-  await page.locator('#todayCardBtn').click();
+  await page.locator('#dailyCardTeaser').click();
   await route(page, 'daily', 'home');
   await page.locator('#dailyClose').click();
   await route(page, 'home');
   await page.locator('#dailyJournalDisclosure > summary').click();
   await expect(page.locator('#dailyJournal')).toBeVisible();
-  await page.locator('#userChip').click();
-  await page.locator('#profileAstrology > summary').click();
-  for (const id of ['todayChartBtn', 'todayCompatBtn', 'moonCard', 'homeTools']) await expect(page.locator('#' + id)).toBeVisible();
+  await page.locator('[data-tab="astro"]').click();
+  for (const id of ['todayChartBtn', 'todayCompatBtn', 'moonCard', 'astroTools']) await expect(page.locator('#' + id)).toBeVisible();
   await page.locator('[data-tab="arc"]').click();
   await expect(page.locator('#arcSpreadTabs')).toBeVisible();
-  await page.locator('#homeDreamBtn').click();
+  await page.locator('#arcDreamBtn').click();
   await route(page, 'dream', 'arc');
   await page.evaluate(() => window.testBack());
   await route(page, 'arc');

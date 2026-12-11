@@ -4,7 +4,7 @@ test('Сонник доступен сразу на вкладке карт, т�
   await page.goto('/');
   await page.locator('.onb-skip').click();
   await page.locator('.bottom-tab[data-tab="arc"]').click();
-  const entry = page.locator('#homeDreamBtn');
+  const entry = page.locator('#arcDreamBtn');
   await expect(entry).toBeInViewport({ratio: 1});
   const box = await entry.boundingBox();
   const nav = await page.locator('.bottom-tab[data-tab="arc"]').boundingBox();

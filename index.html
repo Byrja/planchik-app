@@ -10,7 +10,7 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- PWA -->
-  <link rel="manifest" href="manifest.json?v=3.233">
+  <link rel="manifest" href="manifest.json?v=3.235">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,14 +35,14 @@
   <title>Гадалка</title>
 
   <!-- Telegram WebApp SDK -->
-  <script defer src="js/vendor/telegram-web-app.js?v=3.233"></script>
+  <script defer src="js/vendor/telegram-web-app.js?v=3.235"></script>
 
-  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.233">
+  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.235">
 
-  <link rel="stylesheet" href="css/styles.css?v=3.233">
-  <link rel="stylesheet" href="css/editorial-polish.css?v=3.233">
-  <link rel="stylesheet" href="css/modern-refresh.css?v=3.233" data-modern-refresh>
-  <link rel="stylesheet" href="css/living-deck.css?v=3.233" data-living-deck>
+  <link rel="stylesheet" href="css/styles.css?v=3.235">
+  <link rel="stylesheet" href="css/editorial-polish.css?v=3.235">
+  <link rel="stylesheet" href="css/modern-refresh.css?v=3.235" data-modern-refresh>
+  <link rel="stylesheet" href="css/living-deck.css?v=3.235" data-living-deck>
 
   <link rel="icon" type="image/svg+xml" href="img/icon-192.svg">
   <link rel="shortcut icon" href="img/icon-192.svg">
@@ -76,21 +76,26 @@
 
   <div id="app" class="app">
     <!-- Primary tabs are isolated screen roots; legacy blocks keep their IDs and are moved by app.js. -->
-    <section id="screen-day" class="screen-root" data-screen-root="home" aria-label="День"></section>
-    <section id="screen-arc" class="screen-root" data-screen-root="arc" aria-label="Карты" hidden aria-hidden="true"></section>
-    <section id="screen-stars" class="screen-root" data-screen-root="stars" aria-label="Мана" hidden aria-hidden="true"></section>
+    <section id="screen-day" class="screen-root" data-screen-root="home" aria-label="Сегодня"></section>
+    <section id="screen-arc" class="screen-root" data-screen-root="arc" aria-label="Гадания" hidden aria-hidden="true"></section>
+    <section id="screen-astro" class="screen-root" data-screen-root="astro" aria-label="Астрология" hidden aria-hidden="true"></section>
     <section id="screen-history" class="screen-root" data-screen-root="history" aria-label="История" hidden aria-hidden="true"></section>
     <section id="screen-profile" class="screen-root" data-screen-root="profile" aria-label="Профиль" hidden aria-hidden="true"></section>
 
-    <section id="profileFeatures" aria-label="Возможности профиля">
-      <details class="home-more" id="profileAstrology">
-        <summary><span aria-hidden="true">☾</span><strong>Личная астрология</strong><small>Натальная карта, совместимость и Луна</small></summary>
-        <div class="profile-astrology-content"></div>
-      </details>
+    <section id="astroFeatures" class="astro-features" aria-labelledby="astroFeaturesTitle">
+      <p class="astro-features-kicker">Личная астрология</p>
+      <h2 id="astroFeaturesTitle">Узнай себя по карте рождения</h2>
+      <p>Характер, эмоции, первое впечатление и важные периоды — по твоим данным рождения.</p>
     </section>
-    <section id="arcFeatures" aria-label="Другие гадания"></section>
+    <section id="arcFeatures" aria-label="Другие гадания">
+      <button type="button" class="arc-dream-entry" id="arcDreamBtn">
+        <img src="img/spread-art/dream.webp" width="64" height="64" alt="">
+        <span><small>Запомнился сон?</small><strong>Разобрать сон</strong><em>Смысл образов и подсказка для тебя</em></span>
+        <b aria-hidden="true">→</b>
+      </button>
+    </section>
     <!-- ─── HEADER ─────────────────────────────────────── -->
-    <header class="app-header">
+    <header class="app-header" id="appHeader">
       <div class="app-header-row">
         <div>
           <div class="app-eyebrow" id="dateLabel">Добро пожаловать</div>
@@ -122,14 +127,14 @@
     <section class="today-wow" id="todayWow" aria-labelledby="todayWowTitle">
       <div class="today-wow-orb" aria-hidden="true">✦</div>
       <div class="today-wow-copy">
-        <p class="today-wow-kicker">Сегодня для тебя</p>
-        <h2 id="todayWowTitle">Моя астрология</h2>
-        <p>Натальная карта и совместимость по данным рождения.</p>
+        <p class="today-wow-kicker">Твоя астрология</p>
+        <h2 id="todayWowTitle">Всё начинается с карты рождения</h2>
+        <p>Натальная карта, совместимость и личные прогнозы — в одном месте.</p>
       </div>
       <div class="today-wow-actions" aria-label="Быстрые действия на сегодня">
-        <button type="button" class="today-wow-btn" id="todayCardBtn"><span>🃏</span><strong>Открыть карту дня</strong></button>
         <button type="button" class="today-wow-btn" id="todayChartBtn"><span>♃</span><strong>Натальная карта</strong></button>
         <button type="button" class="today-wow-btn" id="todayCompatBtn"><span>♥</span><strong>Совместимость</strong></button>
+        <button type="button" class="today-wow-btn" id="todayForecastBtn"><span>☾</span><strong>Прогноз на неделю</strong></button>
       </div>
     </section>
 
@@ -209,10 +214,13 @@
       <span class="home-mana-pill" id="homeManaSub">пакеты 25–800</span>
     </button>
 
-    <!-- ─── ALL FEATURES ───────────────────────────────── -->
-    <details class="home-more" id="homeTools" aria-label="Все возможности">
-      <summary><span>✦</span><strong>Все возможности</strong><small>профиль, совместимость, Луна, мана, история</small></summary>
-      <section class="quick-grid" aria-label="Все возможности">
+    <!-- ─── ASTRO TOOLS ────────────────────────────────── -->
+    <section class="astro-tools" id="astroTools" aria-labelledby="astroToolsTitle">
+      <div class="astro-section-head">
+        <p>Продолжить изучение</p>
+        <h2 id="astroToolsTitle">Инструменты</h2>
+      </div>
+      <section class="quick-grid" aria-label="Астрологические инструменты">
       <button type="button" class="quick-tile" data-screen="biorhythm" id="tileBiorhythm">
         <span class="quick-tile-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -222,7 +230,7 @@
         <span class="quick-tile-label">Биоритмы</span>
         <span class="quick-tile-meta" id="bioToday">—</span>
       </button>
-      <button type="button" class="quick-tile" data-screen="gadanie" id="tileGadanie">
+      <button type="button" class="quick-tile" data-screen="gadanie" id="tileGadanie" hidden>
         <span class="quick-tile-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke-opacity="0.5"/>
@@ -259,7 +267,7 @@
         <span class="quick-tile-label">Неделя</span>
         <span class="quick-tile-meta">прогноз</span>
       </button>
-      <button type="button" class="quick-tile" data-screen="profile" id="tileProfile">
+      <button type="button" class="quick-tile" data-screen="profile" id="tileProfile" hidden>
         <span class="quick-tile-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="8" r="4" fill="currentColor" fill-opacity="0.15"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>
@@ -277,23 +285,23 @@
         <span class="quick-tile-label">Совместимость</span>
         <span class="quick-tile-meta">синастрия</span>
       </button>
-      <button type="button" class="quick-tile" data-screen="journal" id="tileJournal">
+      <button type="button" class="quick-tile" data-screen="journal" id="tileJournal" hidden>
         <span class="quick-tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a2 2 0 0 1 2 2V20H7a3 3 0 0 1-3-3V5.5a2 2 0 0 1 2-2Z"/><path d="M8 3.5V20M11 8h5M11 12h5"/></svg></span>
         <span class="quick-tile-label">Дневник</span>
         <span class="quick-tile-meta">заметки и итоги</span>
       </button>
-      <button type="button" class="quick-tile" data-screen="dream" id="tileDream">
+      <button type="button" class="quick-tile" data-screen="dream" id="tileDream" hidden>
         <span class="quick-tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 15.5A7.8 7.8 0 0 1 8.5 5 7.8 7.8 0 1 0 19 15.5Z"/><path d="M16.5 4.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5.5-1.2ZM20 9l.3.8.8.3-.8.3-.3.8-.3-.8-.8-.3.8-.3L20 9Z"/></svg></span>
         <span class="quick-tile-label">Сонник</span>
         <span class="quick-tile-meta">сны за ману</span>
       </button>
-      <button type="button" class="quick-tile quick-tile-stars" data-screen="stars" id="tileStars">
+      <button type="button" class="quick-tile quick-tile-stars" data-screen="stars" id="tileStars" hidden>
         <span class="quick-tile-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.4 4.1L17.5 8.5l-4.1 1.4L12 14l-1.4-4.1-4.1-1.4 4.1-1.4L12 3Z"/><path d="m18.5 14 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2ZM5 14l.5 1.5L7 16l-1.5.5L5 18l-.5-1.5L3 16l1.5-.5L5 14Z"/></svg></span>
         <span class="quick-tile-label">Мана</span>
         <span class="quick-tile-meta" id="starsTileMeta">единая валюта для AI</span>
       </button>
       </section>
-    </details>
+    </section>
 
     <section class="moon-card" id="moonCard" aria-labelledby="moonCardTitle">
       <div class="moon-orb" id="moonOrb" aria-hidden="true">☾</div>
@@ -830,28 +838,27 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="js/tarot-minor-meanings.js?v=3.233"></script>
-  <script defer src="js/data.js?v=3.233"></script>
-  <script defer src="js/tarot.js?v=3.233"></script>
-  <script defer src="js/biorhythm.js?v=3.233"></script>
-  <script defer src="js/chart.js?v=3.233"></script>
-  <script defer src="js/api-auth.js?v=3.233"></script>
-  <script defer src="js/app.js?v=3.233"></script>
+  <script defer src="js/tarot-minor-meanings.js?v=3.235"></script>
+  <script defer src="js/data.js?v=3.235"></script>
+  <script defer src="js/tarot.js?v=3.235"></script>
+  <script defer src="js/biorhythm.js?v=3.235"></script>
+  <script defer src="js/chart.js?v=3.235"></script>
+  <script defer src="js/api-auth.js?v=3.235"></script>
+  <script defer src="js/app.js?v=3.235"></script>
 
   <!-- BOTTOM TAB BAR — sticky навигация как в нативном приложении -->
   <nav class="bottom-tabs" id="bottomTabs" aria-label="Основная навигация">
     <button type="button" class="bottom-tab is-active" data-tab="home">
       <img class="nav-art" src="img/nav-art/nav-day.webp" width="30" height="30" alt="">
-      <span>День</span>
+      <span>Сегодня</span>
     </button>
     <button type="button" class="bottom-tab" data-tab="arc">
       <img class="nav-art" src="img/nav-art/nav-cards.webp" width="30" height="30" alt="">
-      <span>Карты</span>
+      <span>Гадания</span>
     </button>
-    <button type="button" class="bottom-tab" data-tab="stars">
+    <button type="button" class="bottom-tab" data-tab="astro">
       <img class="nav-art" src="img/nav-art/nav-mana.webp" width="30" height="30" alt="">
-      <span>Мана</span>
-      <span class="bottom-tab-badge" id="starsCount" hidden>0</span>
+      <span>Астро</span>
     </button>
     <button type="button" class="bottom-tab" data-tab="history">
       <img class="nav-art" src="img/nav-art/nav-history.webp" width="30" height="30" alt="">

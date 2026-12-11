@@ -54,7 +54,7 @@ test('bottom navigation exposes an accessible current page and safe-area padding
   expect(safe.navPadding).toBeGreaterThanOrEqual(0);
 });
 
-test('compact profile keeps its actions touchable through tools, balance and journal', async ({ page }) => {
+test('compact profile and Astrology keep their actions touchable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await start(page);
   await page.locator('[data-tab="profile"]').click();
@@ -74,13 +74,14 @@ test('compact profile keeps its actions touchable through tools, balance and jou
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
-  const tools = page.locator('#screen-profile #homeTools');
-  await tools.locator('summary').click();
-  await expect(tools).toHaveAttribute('open', '');
-  await expect(tools.locator('.quick-grid')).toBeVisible();
+  await page.locator('[data-tab="astro"]').click();
+  await expect(page.locator('#screen-astro')).toBeVisible();
+  await expect(page.locator('#astroTools')).toBeVisible();
+  await expect(page.locator('#astroTools .quick-tile:visible')).toHaveCount(5);
 
-  await tools.locator('#tileStars').click();
-  await expect(page.locator('#screen-stars')).toBeVisible();
+  await page.locator('#homeManaCard').click();
+  await expect(page.locator('#panelStars')).toBeVisible();
+  await expect(page.locator('#screen-astro')).toBeVisible();
   await page.locator('[data-tab="history"]').click();
   await expect(page.locator('#screen-history')).toBeVisible();
 });

@@ -10,7 +10,7 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- PWA -->
-  <link rel="manifest" href="manifest.json?v=3.238">
+  <link rel="manifest" href="manifest.json?v=3.239">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,14 +35,16 @@
   <title>Гадалка</title>
 
   <!-- Telegram WebApp SDK -->
-  <script defer src="js/vendor/telegram-web-app.js?v=3.238"></script>
+  <script defer src="js/vendor/telegram-web-app.js?v=3.239"></script>
 
-  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.238">
+  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.239">
 
-  <link rel="stylesheet" href="css/styles.css?v=3.238">
-  <link rel="stylesheet" href="css/editorial-polish.css?v=3.238">
-  <link rel="stylesheet" href="css/modern-refresh.css?v=3.238" data-modern-refresh>
-  <link rel="stylesheet" href="css/living-deck.css?v=3.238" data-living-deck>
+  <link rel="stylesheet" href="css/styles.css?v=3.239">
+  <link rel="stylesheet" href="css/editorial-polish.css?v=3.239">
+
+  <link rel="stylesheet" href="css/modern-refresh.css?v=3.239" data-modern-refresh>
+  <link rel="stylesheet" href="css/living-deck.css?v=3.239" data-living-deck>
+  <link rel="stylesheet" href="css/ritual-entry.css?v=3.239">
 
   <link rel="icon" type="image/svg+xml" href="img/icon-192.svg">
   <link rel="shortcut icon" href="img/icon-192.svg">
@@ -83,14 +85,12 @@
     <section id="screen-profile" class="screen-root" data-screen-root="profile" aria-label="Профиль" hidden aria-hidden="true"></section>
 
     <section id="astroFeatures" class="astro-features" aria-labelledby="astroFeaturesTitle">
-      <p class="astro-features-kicker">Личная астрология</p>
-      <h2 id="astroFeaturesTitle">Узнай себя по карте рождения</h2>
-      <p>Характер, эмоции, первое впечатление и важные периоды — по твоим данным рождения.</p>
+      <h2 id="astroFeaturesTitle">Астрология</h2>
     </section>
     <section id="arcFeatures" aria-label="Другие гадания">
       <button type="button" class="arc-dream-entry" id="arcDreamBtn">
-        <img src="img/spread-art/dream.webp" width="64" height="64" alt="">
-        <span><small>Запомнился сон?</small><strong>Разобрать сон</strong><em>Смысл образов и подсказка для тебя</em></span>
+        <img src="img/ritual-kit/dream.webp" width="44" height="44" alt="">
+        <span><strong>Разобрать сон</strong><em>Смысл образов и подсказка для тебя</em></span>
         <b aria-hidden="true">→</b>
       </button>
     </section>
@@ -125,16 +125,10 @@
     </section>
 
     <section class="today-wow" id="todayWow" aria-labelledby="todayWowTitle">
-      <div class="today-wow-orb" aria-hidden="true">✦</div>
-      <div class="today-wow-copy">
-        <p class="today-wow-kicker">Твоя астрология</p>
-        <h2 id="todayWowTitle">Всё начинается с карты рождения</h2>
-        <p>Натальная карта, совместимость и личные прогнозы — в одном месте.</p>
-      </div>
-      <div class="today-wow-actions" aria-label="Быстрые действия на сегодня">
-        <button type="button" class="today-wow-btn" id="todayChartBtn"><span>♃</span><strong>Натальная карта</strong></button>
-        <button type="button" class="today-wow-btn" id="todayCompatBtn"><span>♥</span><strong>Совместимость</strong></button>
-        <button type="button" class="today-wow-btn" id="todayForecastBtn"><span>☾</span><strong>Прогноз на неделю</strong></button>
+      <h2 id="todayWowTitle">Другие инструменты</h2>
+      <div class="today-wow-actions">
+        <button type="button" class="today-wow-btn" id="todayCompatBtn"><img src="img/ritual-kit/rings.webp" width="40" height="40" alt=""><strong>Совместимость</strong></button>
+        <button type="button" class="today-wow-btn" id="todayForecastBtn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4M8 15h8"/></svg><strong>Прогноз на неделю</strong></button>
       </div>
     </section>
 
@@ -142,9 +136,9 @@
       <div class="home-profile-state-head">
         <div>
           <p class="home-profile-state-kicker" id="homeProfileStateKicker">Профиль</p>
-          <h2 id="homeProfileStateTitle">Проверяю данные…</h2>
+          <h2 id="homeProfileStateTitle">Моя натальная карта</h2>
         </div>
-        <span class="home-profile-state-orb" id="homeProfileStateOrb" aria-hidden="true">✦</span>
+        <img class="ritual-chart-icon" src="img/ritual-kit/chart.webp" width="68" height="68" alt="">
       </div>
       <p class="home-profile-state-text" id="homeProfileStateText">Сейчас покажу, заполнен ли профиль и готова ли натальная карта.</p>
       <div class="home-profile-badges" id="homeProfileBadges" hidden></div>
@@ -304,7 +298,7 @@
     </section>
 
     <section class="moon-card" id="moonCard" aria-labelledby="moonCardTitle">
-      <div class="moon-orb" id="moonOrb" aria-hidden="true">☾</div>
+      <div class="moon-orb" aria-hidden="true"><img src="img/ritual-kit/moon.webp" width="44" height="44" alt=""></div>
       <div class="moon-card-body">
         <div class="moon-card-kicker">Лунный календарь сегодня</div>
         <h2 id="moonCardTitle" class="moon-card-title">Загружаю лунный ритм…</h2>
@@ -417,9 +411,6 @@
         </div>
       </div>
 
-      <div class="hero-card-date" id="heroDate">—</div>
-      <p class="hero-card-meaning" id="heroMeaning">Загляни в свою сегодняшнюю карту…</p>
-      <p class="hero-card-text" id="heroText">—</p>
       <button type="button" class="hero-reading-toggle" id="btnReadingToggle" aria-expanded="false" aria-controls="heroReadingBlock">
         <span class="hero-reading-toggle-icon" aria-hidden="true">📖</span>
         <span class="hero-reading-toggle-label">Подробнее о карте · бесплатно</span>
@@ -428,6 +419,9 @@
       <div class="hero-card-reading" id="heroReadingBlock" hidden>
         <div class="hero-reading-inner" id="heroReading">—</div>
       </div>
+      <div class="hero-card-date" id="heroDate">—</div>
+      <p class="hero-card-meaning" id="heroMeaning">Загляни в свою сегодняшнюю карту…</p>
+      <p class="hero-card-text" id="heroText">—</p>
       <div class="hero-ai-reading" id="heroAiReading" hidden></div>
       <p class="hero-ai-offer">Углублённый разбор: смысл карты в контексте дня, конкретный совет и возможная ловушка. Сохраним в истории.</p>
       <div class="hero-card-actions">
@@ -701,7 +695,7 @@
     </div>
 
     <!-- ─── TAROT PORTAL (full clone) ───────────────── -->
-    <section class="arc-portal" id="arcPortal" hidden aria-labelledby="arcTitle">
+    <section class="arc-portal" id="arcPortal" hidden aria-label="Карточные расклады">
 
       <!-- Site header -->
       <header class="arc-site-header">
@@ -711,9 +705,7 @@
               <span class="arc-brand-mark">⚜</span>
               <span>Гадалка · Гадания</span>
             </a>
-            <nav class="arc-crumbs" aria-label="Хлебные крошки">
-              <a href="#">Гадалка</a><span class="sep">/</span><span>Гадания</span>
-            </nav>
+
           </div>
         </div>
       </header>
@@ -751,7 +743,7 @@
 
           <aside class="arc-aside-panel" aria-label="Колода и расклад">
             <h3 class="arc-aside-h">Колода</h3>
-            <div class="arc-deck-chips" id="deckChips"></div>
+
             <h3 class="arc-aside-h" style="margin-top:18px;">Расклады</h3>
             <ul class="arc-aside-list" id="arcNav">
               <li><a href="#" data-spread="one"        class="arc-nav-link is-active"><span class="ico">✦</span> Одна карта</a></li>
@@ -838,13 +830,13 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="js/tarot-minor-meanings.js?v=3.238"></script>
-  <script defer src="js/data.js?v=3.238"></script>
-  <script defer src="js/tarot.js?v=3.238"></script>
-  <script defer src="js/biorhythm.js?v=3.238"></script>
-  <script defer src="js/chart.js?v=3.238"></script>
-  <script defer src="js/api-auth.js?v=3.238"></script>
-  <script defer src="js/app.js?v=3.238"></script>
+  <script defer src="js/tarot-minor-meanings.js?v=3.239"></script>
+  <script defer src="js/data.js?v=3.239"></script>
+  <script defer src="js/tarot.js?v=3.239"></script>
+  <script defer src="js/biorhythm.js?v=3.239"></script>
+  <script defer src="js/chart.js?v=3.239"></script>
+  <script defer src="js/api-auth.js?v=3.239"></script>
+  <script defer src="js/app.js?v=3.239"></script>
 
   <!-- BOTTOM TAB BAR — sticky навигация как в нативном приложении -->
   <nav class="bottom-tabs" id="bottomTabs" aria-label="Основная навигация">

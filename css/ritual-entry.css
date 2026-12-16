@@ -1,0 +1,33 @@
+/* Put the next action first without changing the app palette or navigation. */
+#arcFeatures { margin: 4px 0 12px; }
+#arcFeatures > .arc-dream-entry {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  min-height: 60px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  box-shadow: none;
+}
+#arcFeatures .arc-dream-entry img { width: 44px; height: 44px; object-fit: contain; }
+#arcPortal .arc-site-header { display: none; }
+#arcPortal .arc-hero { display: none; }
+#arcPortal .arc-panel-hint { display: none; }
+#arcPortal .arc-cta-row { margin-top: 10px; }
+#arcPortal .arc-settings { margin: 12px 0; }
+#arcPortal .arc-settings > summary {
+  padding: 12px;
+  min-height: 44px;
+  border: 1px solid rgba(155,125,255,.28);
+  border-radius: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+#arcPortal .arc-settings[open] > summary { margin-bottom: 10px; }
+#screen-astro .home-profile-state-actions .btn { flex-basis: auto; }
+#screen-astro .ritual-chart-icon { flex: 0 0 54px; width: 54px; height: 54px; object-fit: contain; }
+#screen-astro > .today-wow { display: block; padding: 12px; border-radius: 16px; }
+#screen-astro .today-wow-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 10px; }
+#screen-astro .today-wow-btn:first-child { color: var(--ink); border-color: rgba(245,215,110,.3); background: rgba(10,8,25,.28); }
+#screen-astro .today-wow-btn img, #screen-astro .today-wow-btn svg { width: 34px; height: 34px; object-fit: contain; }
+@media (max-width: 480px) {
+  #heroCard #heroTarotCard { width: 168px; height: 235px; }
+}

@@ -1,5 +1,14 @@
 import { test, expect } from '@playwright/test';
 
+async function expectFirstScreenTap(locator) {
+  await expect.poll(() => locator.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    const nav = document.getElementById('bottomTabs').getBoundingClientRect();
+    const point = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return r.top >= 0 && r.bottom <= Math.min(innerHeight, nav.top) && el.contains(point);
+  })).toBe(true);
+}
+
 test.describe('release smoke: home, onboarding and relocated surfaces', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -21,6 +30,9 @@ test.describe('release smoke: home, onboarding and relocated surfaces', () => {
     await expect(dailyCard).toHaveAttribute('data-state', 'flipped');
     await expect(page.locator('#heroCard')).toHaveAttribute('data-revealed', 'true');
     await expect(page.locator('#btnReadingToggle')).toContainText('бесплатно');
+    await expectFirstScreenTap(page.locator('#btnReadingToggle'));
+    await page.locator('#btnReadingToggle').click();
+    await expect(page.locator('#btnReadingToggle')).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('.hero-ai-offer')).toContainText('смысл карты в контексте дня, конкретный совет и возможная ловушка');
     await expect(page.locator('#btnHeroAi')).toContainText('Углубить толкование · 7 маны');
     await page.locator('#btnHeroAi').click();
@@ -57,16 +69,36 @@ test.describe('release smoke: home, onboarding and relocated surfaces', () => {
     await expect(page.locator('#homeAskSubmit')).toBeEnabled();
   });
 
-  test('readings, Astrology tools, compact balance, profile and history remain usable', async ({ page }) => {
+  test('default draw and dream entry fit before scrolling', async ({ page }, testInfo) => {
+    await page.locator('.onb-skip').click();
+    await page.locator('[data-tab="arc"]').click();
+    const draw = page.locator('#ctaDraw');
+    await expectFirstScreenTap(draw);
+    await expectFirstScreenTap(page.locator('#arcDreamBtn'));
+    await expect(page.locator('#arcSettings')).not.toHaveAttribute('open', '');
+    await expect(page.locator('.arc-panel-title')).toContainText('Одна карта');
+    await page.screenshot({ path: testInfo.outputPath('arc.png'), animations: 'disabled' });
+    await page.locator('#arcSettings summary').first().click();
+    await expect(page.locator('#arcSpreadTabs')).toBeVisible();
+    await page.locator('#arcSpreadTabs [data-spread="three"]').click();
+    await expect(page.locator('#arcSettings')).toHaveAttribute('open', '');
+    await expect(page.locator('#deckChips')).toBeVisible();
+  });
+
+  test('readings, Astrology tools, compact balance, profile and history remain usable', async ({ page }, testInfo) => {
     await page.locator('.onb-skip').click();
     await page.locator('#homeAskBtn').click();
     await page.locator('#homeAskOpenCards').click();
-    await expect(page.locator('#arcSpreadTabs')).toBeVisible();
+    await expect(page.locator('#ctaDraw')).toBeVisible();
 
     await page.locator('[data-tab="astro"]').click();
     await expect(page.locator('#screen-astro')).toBeVisible();
-    await page.locator('#tileChart').click();
-    await expect(page.locator('#panelChart')).toBeVisible();
+    const profile = page.locator('#homeProfileStatePrimary');
+    await expect(profile).toHaveText('Заполнить профиль');
+    await expectFirstScreenTap(profile);
+    await page.screenshot({ path: testInfo.outputPath('astro.png'), animations: 'disabled' });
+    await profile.click();
+    await expect(page.locator('#panelProfile')).toBeVisible();
 
     await page.locator('[data-tab="profile"]').click();
     await expect(page.locator('#panelProfile')).toBeVisible();

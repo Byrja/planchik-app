@@ -171,7 +171,8 @@
   function spreadCatalogMarkup() {
     const button = (id) => {
       const s = SPREADS[id];
-      const icon = `<img src="img/spread-art/${id}.webp" alt="" width="44" height="44" style="display:block;object-fit:contain">`;
+      const art = { one: 'ritual-kit/tarot', choice: 'ritual-kit/choice' }[id] || `spread-art/${id}`;
+      const icon = `<img src="img/${art}.webp" alt="" width="44" height="44" style="display:block;object-fit:contain">`;
       return `<button type="button" class="arc-spread-tab${id === state.spread ? ' is-active' : ''}" data-spread="${id}" aria-pressed="${id === state.spread}"><span class="arc-spread-tab-ico" aria-hidden="true">${icon}</span><span class="arc-spread-tab-label">${escapeHtml(s.title)}</span></button>`;
     };
     return `<div class="arc-catalog">
@@ -191,7 +192,9 @@
       btn.onclick = () => {
         // Read synchronously: native toggle events may be queued during a remount.
         state.catalogOpen = !!details?.open;
-        setSpread(btn.dataset.spread);
+        state.settingsOpen = !!r$('#arcSettings')?.open || state.spread === 'coin';
+        setSpread(btn.dataset.spread, { scroll: false });
+        r$(`.arc-spread-tab[data-spread="${btn.dataset.spread}"]`)?.focus({ preventScroll: true });
       };
     });
   }
@@ -312,6 +315,7 @@
   const state = {
     spread: 'one',     // active spread
     catalogOpen: false,
+    settingsOpen: false,
     deck: 'tarot',     // active deck
     reversed: false,
     cards: [],         // массив вытянутых карт для текущего расклада
@@ -1467,6 +1471,7 @@ ${reading.detail}
 
   function applyScenarioPreset(preset, questionOverride) {
     if (!preset || !SPREADS[preset.spread]) return;
+    state.settingsOpen = r$('#arcSettings')?.open ?? state.settingsOpen;
     if (preset.deck && (preset.deck === 'all' || DECKS[preset.deck])) state.deck = preset.deck;
     state.question = typeof questionOverride === 'string' ? questionOverride : (preset.question || '');
     try { localStorage.setItem('arhQuestion', state.question); } catch (e) {}
@@ -1523,7 +1528,18 @@ ${reading.detail}
       </section>`).join('');
 
     main.innerHTML = `
-      ${spreadCatalogMarkup()}
+      <h2 class="arc-panel-title">${escapeHtml(state.deck === 'all' ? 'Все колоды' : t.title)}</h2>
+      <p class="arc-panel-sub">${escapeHtml(state.deck === 'all' ? 'По одной карте из каждой колоды: Таро, Ленорман, Руны, Цыганские, Игральные.' : t.ask)}</p>
+      ${(state.deck === 'all' ? '5 карт — 5 систем. Самый полный расклад.' : t.hint) ? `<p class="arc-panel-hint">${escapeHtml(state.deck === 'all' ? '5 карт — 5 систем. Самый полный расклад.' : t.hint)}</p>` : ''}
+      <div class="arc-cta-row" role="group" aria-label="Действия">
+        <button id="ctaDraw"  class="arc-cta arc-cta-primary" type="button">Тянуть карту</button>
+        <button id="ctaReset" class="arc-cta arc-cta-ghost"   type="button" disabled>↺  Заново</button>
+        <button id="ctaShare" class="arc-cta arc-cta-share"   type="button" style="display:none">⤴  Поделиться</button>
+      </div>
+
+      <details class="arc-settings" id="arcSettings"${state.settingsOpen ? ' open' : ''}>
+        <summary>Настроить расклад</summary>
+        ${spreadCatalogMarkup()}
       <div class="arc-scenario-block" aria-label="Вопрос Гадалке">
         <div class="arc-scenario-kicker">Напишите вопрос здесь</div>
         <div class="arc-ask-box">
@@ -1538,26 +1554,15 @@ ${reading.detail}
           <div class="arc-scenario-grid">${scenariosHtml}</div>
         </details>
       </div>
-
-
-      <div class="arc-panel-title">${escapeHtml(state.deck === 'all' ? 'Все колоды' : t.title)}</div>
-      <p class="arc-panel-sub">${escapeHtml(state.deck === 'all' ? 'По одной карте из каждой колоды: Таро, Ленорман, Руны, Цыганские, Игральные.' : t.ask)}</p>
-      ${(state.deck === 'all' ? '5 карт — 5 систем. Самый полный расклад.' : t.hint) ? `<p class="arc-panel-hint">${escapeHtml(state.deck === 'all' ? '5 карт — 5 систем. Самый полный расклад.' : t.hint)}</p>` : ''}
       ${variantsHtml}
 
       <div class="arc-block">
         <div class="arc-label">Колода</div>
         <div id="deckChips" class="arc-deck-chips" role="radiogroup" aria-label="Выбор колоды"></div>
       </div>
+      </details>
 
       <div class="arc-stage" id="arcStage"></div>
-
-      <div class="arc-cta-row" role="group" aria-label="Действия">
-        <button id="ctaDraw"  class="arc-cta arc-cta-primary" type="button">Тянуть карту</button>
-        <button id="ctaReset" class="arc-cta arc-cta-ghost"   type="button" disabled>↺  Заново</button>
-        <button id="ctaShare" class="arc-cta arc-cta-share"   type="button" style="display:none">⤴  Поделиться</button>
-      </div>
-
       <div id="arcResult" class="arc-result" aria-live="polite">
         <article class="arc-interpretation">
           <div id="arcInter"></div>
@@ -1566,6 +1571,9 @@ ${reading.detail}
         <div id="arcNoteSlot"></div>
       </div>
     `;
+
+    const settings = r$('#arcSettings');
+    settings.ontoggle = () => { if (settings.isConnected) state.settingsOpen = settings.open; };
 
     // wire ask autopicker
     const askPick = r$('#arcAskPick');
@@ -1627,7 +1635,11 @@ ${reading.detail}
 
     // wire CTAs
     const ctaD = r$('#ctaDraw');
-    if (ctaD) ctaD.onclick = beginDrawRitual;
+    if (ctaD) ctaD.onclick = () => {
+      r$('#arcSettings').open = false;
+      state.settingsOpen = false;
+      beginDrawRitual();
+    };
     const ctaR = r$('#ctaReset');
     if (ctaR) ctaR.onclick = () => { state.cards = []; resetReading(); renderCards(); renderInterpretation(); };
     const ctaS = r$('#ctaShare');

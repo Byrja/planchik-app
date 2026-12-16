@@ -704,7 +704,7 @@
     });
     // Each primary tab owns a single user intention rather than exposing storage buckets.
     move('arc', ['arcFeatures', 'arcPortal', 'panelDream', 'homeAskFlow']);
-    move('astro', ['astroFeatures', 'todayWow', 'homeProfileState', 'astroTools', 'moonCard',
+    move('astro', ['astroFeatures', 'homeProfileState', 'todayWow', 'astroTools', 'moonCard',
       'panelChart', 'panelCompat', 'panelMoon', 'panelForecast', 'panelBiorhythm', 'panelStars']);
     move('history', ['panelHistory', 'historyReadingModal']);
     move('profile', ['panelProfile']);
@@ -978,12 +978,7 @@
   function openDailyCardDeepDive() {
     activateScreen('daily');
     const hero = $('#heroCard');
-    const toggle = $('#btnReadingToggle');
     try { hero?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
-    if (toggle && toggle.getAttribute('aria-expanded') !== 'true') {
-      setTimeout(() => toggle.click(), 180);
-    }
-    setTimeout(() => { try { $('#btnHeroAi')?.focus({ preventScroll: true }); } catch (_) {} }, 260);
     haptic('light');
   }
 
@@ -1357,12 +1352,12 @@
     const advice = $('#moonCardAdvice');
     const meta = $('#moonCardMeta');
     const tile = $('#moonTileMeta');
-    const orb = $('#moonOrb');
+
     if (title) title.textContent = `${e.moon_phase || 'Фаза Луны'} · ${e.moon_sign_emoji || '♋'} ${e.moon_sign_ru || ''}`.trim();
     if (advice) advice.textContent = moonAdvice(e);
     if (meta) meta.textContent = `${e.moon_day || '—'} лунный день · ${Math.round(e.moon_phase_angle || 0)}° · ${fmtMoonDate(e.date)}`;
     if (tile) tile.textContent = `${e.moon_sign_emoji || '🌙'} ${e.moon_day || '—'} день`;
-    if (orb) orb.textContent = (e.moon_phase || '').includes('Полн') ? '○' : ((e.moon_phase || '').includes('Нов') ? '●' : '☾');
+
   }
 
   function buildMoonShareText(entry) {
@@ -1589,7 +1584,7 @@
     const title = $('#homeProfileStateTitle');
     const kicker = $('#homeProfileStateKicker');
     const text = $('#homeProfileStateText');
-    const orb = $('#homeProfileStateOrb');
+
     const badges = $('#homeProfileBadges');
     const primary = $('#homeProfileStatePrimary');
     const secondary = $('#homeProfileStateSecondary');
@@ -1599,14 +1594,14 @@
     if (chart) {
       const parts = chartBadgeParts(chart);
       if (kicker) kicker.textContent = 'Карта готова';
-      if (title) title.textContent = 'Профиль заполнен';
+      if (title) title.textContent = 'Моя натальная карта';
       if (text) text.textContent = 'Натальная карта уже сохранена — можно открыть разбор или обновить данные профиля.';
-      if (orb) orb.textContent = '♃';
+
       if (badges) {
         badges.hidden = !parts.length;
         badges.innerHTML = parts.map((part) => `<span><small>${escapeHtml(part.label)}</small><b>${escapeHtml(part.value)}</b></span>`).join('');
       }
-      if (primary) { primary.textContent = 'Открыть карту'; primary.onclick = openChartPanel; }
+      if (primary) { primary.textContent = 'Открыть мою карту'; primary.onclick = openChartPanel; }
       if (secondary) { secondary.hidden = false; secondary.textContent = 'Изменить профиль'; secondary.onclick = openProfilePanel; }
       return;
     }
@@ -1615,7 +1610,7 @@
       if (kicker) kicker.textContent = 'Профиль заполнен';
       if (title) title.textContent = 'Осталось создать карту';
       if (text) text.textContent = 'Дата рождения есть. Нажми «Создать карту», чтобы увидеть Солнце, Луну и ASC.';
-      if (orb) orb.textContent = '☉';
+
       if (badges) { badges.hidden = true; badges.innerHTML = ''; }
       if (primary) { primary.textContent = 'Создать карту'; primary.onclick = openChartPanel; }
       if (secondary) { secondary.hidden = false; secondary.textContent = 'Профиль'; secondary.onclick = openProfilePanel; }
@@ -1623,9 +1618,8 @@
     }
 
     if (kicker) kicker.textContent = 'Профиль не заполнен';
-    if (title) title.textContent = 'Начни с профиля';
-    if (text) text.textContent = 'Заполни дату, время и место рождения — после этого появятся натальная карта и персональные прогнозы.';
-    if (orb) orb.textContent = '◇';
+    if (title) title.textContent = 'Моя натальная карта';
+    if (text) text.textContent = 'Для карты нужны дата, время и место рождения.';
     if (badges) { badges.hidden = true; badges.innerHTML = ''; }
     if (primary) { primary.textContent = 'Заполнить профиль'; primary.onclick = openProfilePanel; }
     if (secondary) secondary.hidden = true;
@@ -3533,7 +3527,7 @@
     $bind('#livingDeckDraw',  openDailyCardDeepDive);
     $bind('#livingDeckAllCards', openGadaniePortal);
     $bind('#dailyCardDeepBtn', (e) => { e.stopPropagation(); openDailyCardDeepDive(); });
-    $bind('#todayChartBtn',   () => setActiveTab('chart'));
+
     $bind('#todayCompatBtn',  () => setActiveTab('compat'));
     $bind('#todayForecastBtn', openForecastPanel);
     $bind('#homeAskBtn',      () => openHomeAskFlow());

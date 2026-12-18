@@ -192,7 +192,7 @@ body.onboarding-open { overflow: hidden; }
   position: absolute;
   left: 50%;
   bottom: 20px;
-  width: 104px;
+  width: 116px;
   aspect-ratio: 2 / 3;
   border: 3px solid var(--deck-cream-dark);
   border-radius: 10px;
@@ -201,8 +201,9 @@ body.onboarding-open { overflow: hidden; }
     repeating-conic-gradient(from 22.5deg at 50% 50%, rgba(241,228,196,.18) 0 12deg, transparent 12deg 24deg),
     #963b34;
   box-shadow: 0 18px 28px rgba(4, 17, 14, .40), inset 0 0 0 5px #87332e, inset 0 0 0 7px rgba(241,228,196,.42);
+  transform: translateX(-50%) rotate(-3deg);
   transform-origin: 50% 112%;
-  transition: transform .36s cubic-bezier(.2,.8,.2,1), filter .28s ease;
+  transition: transform .32s cubic-bezier(.16,1,.3,1), filter .28s ease;
 }
 .living-deck-card::before,
 .living-deck-card::after {
@@ -215,12 +216,15 @@ body.onboarding-open { overflow: hidden; }
 }
 .living-deck-card::before { top: 16px; }
 .living-deck-card::after { bottom: 16px; transform: translateX(-50%) rotate(180deg); }
-.living-deck-card--left { transform: translateX(-93%) rotate(-18deg); filter: brightness(.86); }
-.living-deck-card--middle { z-index: 2; transform: translateX(-50%) rotate(-2deg) translateY(-10px); }
-.living-deck-card--right { transform: translateX(-7%) rotate(16deg); filter: brightness(.92); }
-.living-deck-stage:active .living-deck-card--left { transform: translateX(-98%) rotate(-22deg) translateY(-3px); }
-.living-deck-stage:active .living-deck-card--middle { transform: translateX(-50%) rotate(0) translateY(-18px); }
-.living-deck-stage:active .living-deck-card--right { transform: translateX(-2%) rotate(20deg) translateY(-3px); }
+@media (prefers-reduced-motion: no-preference) {
+  .living-deck-stage:active .living-deck-card {
+    transform: translateX(-50%) translateY(-5px) rotate(0);
+  }
+}
+body[data-active-route="daily"] {
+  min-height: var(--daily-entry-height, 100vh);
+  overflow-anchor: none;
+}
 .living-deck-stage:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 4px; border-radius: 12px; }
 .living-deck-cue {
   position: absolute;
@@ -250,6 +254,11 @@ body.onboarding-open { overflow: hidden; }
   text-decoration: underline;
   text-decoration-color: rgba(217,184,102,.42);
   text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .living-deck-card { transition: none; }
+  #heroTarotCard .tarot-card-front { transition: none; }
 }
 
 /* Paper-like content surfaces, with restrained ornament instead of glass cards. */

@@ -31,3 +31,9 @@
 @media (max-width: 480px) {
   #heroCard #heroTarotCard { width: 168px; height: 235px; }
 }
+.moon-card-actions .btn.btn-ghost {
+  background: transparent;
+  box-shadow: none;
+  color: var(--gold-2);
+}
+.moon-card-actions .btn.moon-card-share { color: var(--ink-dim); }

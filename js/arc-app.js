@@ -394,21 +394,7 @@
     state.aiBalance.daily_card_interpret = bal;
   }
 
-  function consumeTarotBalance() {
-    const bal = state.aiBalance.tarot_spread;
-    if (bal && typeof bal.remaining === 'number' && typeof bal.used === 'number') {
-      bal.remaining = Math.max(0, bal.remaining - 1);
-      bal.used += 1;
-    }
-  }
 
-  function rollbackTarotBalance() {
-    const bal = state.aiBalance.tarot_spread;
-    if (bal && typeof bal.remaining === 'number' && typeof bal.used === 'number') {
-      bal.remaining += 1;
-      bal.used = Math.max(0, bal.used - 1);
-    }
-  }
 
   // ── Утилиты ──────────────────────────────────────────────
   function $  (s) { return document.querySelector(s); }
@@ -616,10 +602,12 @@
   }
 
   // ── Сбросить расклад ────────────────────────────────────
+
   function resetReading() {
     state.cards = [];
     state.historyRequestId = null;
-    const res = r$('#arcResult'); if (res) res.classList.remove('is-revealed');
+    state.lastEntryId = null;
+    const res = r$('#arcResult'); if (res) res.hidden = true;
     const stage = r$('#arcStage'); if (stage) stage.classList.add('is-lit');
     const btnD = r$('#ctaDraw'); if (btnD) { btnD.disabled = false; btnD.textContent = 'Тянуть карту'; }
     const btnR = r$('#ctaReset'); if (btnR) btnR.disabled = true;
@@ -1209,25 +1197,11 @@ ${reading.detail}
     if (!stage) return;
     const n = state.cards.length;
     if (n === 0) {
-      // Показываем полезное превью колоды — 3 реальные открытые карты из колоды
       const isAllDecks = state.deck === 'all';
-      const deckArr = isAllDecks ? (DECKS.tarot.deck() || []) : (DECKS[state.deck].deck() || []);
-      const previewCount = Math.min(deckArr.length, 3);
-      const preview = deckArr.slice(0, previewCount);
-      const previewHtml = preview.map((c, i) => {
-        const visual = c.image
-          ? `<img src="${c.image}" alt="${escapeHtml(c.name)}" class="arc-preview-img" loading="lazy">`
-          : `<div class="arc-preview-glyph">${c.symbol || '✦'}</div>`;
-        return `<div class="arc-preview-card" data-idx="${i}">
-          ${visual}
-          <div class="arc-preview-name">${escapeHtml(c.name)}</div>
-        </div>`;
-      }).join('');
       const deckLabel = isAllDecks ? 'Все колоды' : DECKS[state.deck].label;
       const deckHint = isAllDecks ? 'По одной карте из каждой колоды' : DECKS[state.deck].hint;
       stage.innerHTML = `
-        <div class="arc-deck-ready" role="img" aria-label="Колода ${deckLabel} готова. ${deckArr.length} карт.">
-          <div class="arc-deck-preview-grid" data-count="${previewCount}">${previewHtml}</div>
+        <div class="arc-deck-ready">
           <p class="arc-deck-hint"><strong>${deckLabel}</strong> · ${deckHint}. Задайте вопрос и нажмите «Тянуть».</p>
         </div>`;
       return;
@@ -1237,7 +1211,8 @@ ${reading.detail}
       const c = state.cards[0];
       const imgSrc = cardImage(c);
       stage.innerHTML = `
-        <div id="cardStage" class="is-revealed" role="img" aria-label="Карта ${escapeHtml(c.name)}">
+        <div id="cardStage" class="is-flipping" role="img" aria-label="${escapeHtml(c.name)}">
+          <div class="arc-card-face arc-card-back"><span class="arc-card-back-mark">⚜</span></div>
           <div class="arc-card-face arc-card-front">
             ${imgSrc
               ? `<img src="${imgSrc}" alt="${escapeHtml(c.name)}" class="arc-card-img ${c.reversed ? 'is-reversed' : ''}">`
@@ -1249,25 +1224,57 @@ ${reading.detail}
           </div>
         </div>`;
     } else {
-      const isAllDecks = state.deck === 'all';
-      const cardsHtml = state.cards.map((c, i) => {
-        const cfg = templateSpread();
-        const label = isAllDecks
-          ? (c.deckLabel || '')
-          : ((cfg.positions && cfg.positions[i]) || `#${i+1}`);
-        const imgSrc = cardImage(c);
-        const visual = imgSrc
-          ? `<img src="${imgSrc}" alt="${escapeHtml(c.name)}" class="arc-mini-card-img ${c.reversed ? 'is-reversed' : ''}">`
-          : `<div class="arc-mini-card-glyph ${c.reversed ? 'is-reversed' : ''}">${c.symbol || '✦'}</div>`;
-        return `<div class="arc-mini-card" data-idx="${i}">
-          ${visual}
-          <div class="arc-mini-card-name">${escapeHtml(c.name)}</div>
-          <div class="arc-mini-card-label">${label}</div>
-        </div>`;
-      }).join('');
-      stage.innerHTML = `<div class="arc-cards-grid" data-count="${n}">${cardsHtml}</div>`;
+      const positions = templateSpread().positions || [];
+      stage.innerHTML = `
+        <p class="arc-reveal-progress" role="status">Откройте первую карту · 1 из ${n}</p>
+        <div class="arc-cards-grid arc-reveal-grid" data-count="${n}">${state.cards.map((c, i) => {
+          const label = (state.deck === 'all' ? c.deckLabel : positions[i]) || `Карта ${i + 1}`;
+          return `<div class="arc-reveal-slot">
+            <div class="arc-reveal-face">
+              <button type="button" class="arc-reveal-btn" aria-label="Открыть карту ${i + 1} из ${n}: ${escapeHtml(label)}" ${i ? 'disabled' : ''}>
+                <svg class="arc-compass" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="32" cy="32" r="22"/><path d="M32 4 38 26 60 32 38 38 32 60 26 38 4 32 26 26Z"/><circle cx="32" cy="32" r="5"/></svg><span class="arc-card-index" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="arc-open-caption" aria-hidden="true">Открыть</span>
+              </button>
+            </div>
+            <div class="arc-mini-card-name"></div>
+            <div class="arc-mini-card-label">${escapeHtml(label)}</div>
+          </div>`;
+        }).join('')}</div>`;
+      const buttons = [...stage.querySelectorAll('.arc-reveal-btn')];
+      buttons.forEach((button, i) => {
+        button.onclick = (event) => {
+          if (button.disabled || !button.isConnected) return;
+          const c = state.cards[i];
+          const imgSrc = cardImage(c);
+          const reversed = c.reversed ? ' is-reversed' : '';
+          const face = button.parentElement;
+          const back = document.createElement('span');
+          back.className = 'arc-turn-back';
+          back.setAttribute('aria-hidden', 'true');
+          back.append(...button.childNodes);
+          button.remove();
+          face.classList.add('is-open');
+          face.innerHTML = imgSrc
+            ? `<img src="${imgSrc}" alt="" class="arc-mini-card-img${reversed}">`
+            : `<div class="arc-mini-card-glyph${reversed}" aria-hidden="true">${escapeHtml(c.symbol || '✦')}</div>`;
+          face.append(back);
+          face.nextElementSibling.textContent = c.name;
+          const progress = stage.querySelector('.arc-reveal-progress');
+          const next = buttons[i + 1];
+          if (next) {
+            progress.textContent = `Откройте карту ${i + 2} из ${n}`;
+            next.disabled = false;
+            if (event.detail === 0) next.focus({ preventScroll: true });
+            tryVibrate(10);
+          } else {
+            progress.textContent = `Расклад открыт · ${n} из ${n}`;
+            void finishDraw();
+            if (event.detail === 0) r$('#arcResult')?.focus({ preventScroll: true });
+          }
+        };
+      });
     }
   }
+
 
   function renderInterpretation() {
     const target = r$('#arcInter');
@@ -1289,6 +1296,7 @@ ${reading.detail}
           <p class="arc-tips-title">Совет</p>
           <p>${escapeHtml(yesNoAdvice(c.name, c.reversed))}</p>
         </div>`;
+      if (typeof renderAiButton === 'function') renderAiButton();
       return;
     }
     if (state.spread === 'love') {
@@ -1323,6 +1331,7 @@ ${reading.detail}
           <p>${pairReading}</p>
         </div>
         <p class="arc-inter-context">${escapeHtml(r.detail)}</p>`;
+      if (typeof renderAiButton === 'function') renderAiButton();
       return;
     }
     // Общий путь: одна / три / кельтский крест / подкова / алхимик / выбор / карьера / здоровье / психея / судьба
@@ -1534,7 +1543,6 @@ ${reading.detail}
       <div class="arc-cta-row" role="group" aria-label="Действия">
         <button id="ctaDraw"  class="arc-cta arc-cta-primary" type="button">Тянуть карту</button>
         <button id="ctaReset" class="arc-cta arc-cta-ghost"   type="button" disabled>↺  Заново</button>
-        <button id="ctaShare" class="arc-cta arc-cta-share"   type="button" style="display:none">⤴  Поделиться</button>
       </div>
 
       <details class="arc-settings" id="arcSettings"${state.settingsOpen ? ' open' : ''}>
@@ -1563,11 +1571,12 @@ ${reading.detail}
       </details>
 
       <div class="arc-stage" id="arcStage"></div>
-      <div id="arcResult" class="arc-result" aria-live="polite">
+      <div id="arcResult" class="arc-result" role="region" aria-label="Толкование расклада" tabindex="-1" hidden>
         <article class="arc-interpretation">
           <div id="arcInter"></div>
         </article>
         <div id="arcAiSlot"></div>
+        <button id="ctaShare" class="arc-cta arc-cta-share" type="button" style="display:none">⤴  Поделиться</button>
         <div id="arcNoteSlot"></div>
       </div>
     `;
@@ -1638,7 +1647,7 @@ ${reading.detail}
     if (ctaD) ctaD.onclick = () => {
       r$('#arcSettings').open = false;
       state.settingsOpen = false;
-      beginDrawRitual();
+      void doDraw();
     };
     const ctaR = r$('#ctaReset');
     if (ctaR) ctaR.onclick = () => { state.cards = []; resetReading(); renderCards(); renderInterpretation(); };
@@ -1659,20 +1668,19 @@ ${reading.detail}
   }
 
   // ── Действие «Тянуть» ───────────────────────────────────
-  function saveGuestDemoToLocalHistory(spreadCfg, cards) {
+  function saveGuestDemoToLocalHistory(spreadCfg, cards, { spread, question }) {
     const savedEntry = {
       id: `local-${Date.now()}`,
       type: 'tarot',
-      spread: state.spread,
+      spread,
       spreadName: spreadCfg.title,
       title: spreadCfg.title,
-      subtitle: state.question || `${cards.length} карт`,
-      question: state.question,
+      subtitle: question || `${cards.length} карт`,
+      question,
       cards,
       created_at: new Date().toISOString(),
       localOnly: true,
     };
-    state.lastEntryId = savedEntry.id;
     state.history = [savedEntry].slice(0, 1);
     try { localStorage.setItem('arcHistoryFallback', JSON.stringify(state.history)); } catch (_) {}
     renderHistory();
@@ -1692,152 +1700,80 @@ ${reading.detail}
       }
     }
     const t = templateSpread();
-    const count = state.deck === 'all' ? 5 : t.count;
+    state.cards = drawN(state.deck === 'all' ? 5 : t.count);
+    const count = state.cards.length;
+    if (!count) return;
     if (!state.historyRequestId) state.historyRequestId = `tarot-${crypto.randomUUID()}`;
     trackArc('reading.started', {
       feature: 'tarot', spread: state.spread, deck: state.deck,
       cardCount: count, hasQuestion: Boolean(state.question), paid: false,
     }, `reading-start:${state.historyRequestId}`);
-    state.cards = drawN(count);
     state.lastEntryId = null;
-    // Render the local result immediately; history persistence must not block the
-    // paid-action affordances or leave the user staring at the deck preview.
     renderCards();
+    const stage = r$('#arcStage');
+    stage.classList.add('is-lit');
+    r$('#ctaDraw').disabled = true;
+    r$('#ctaReset').disabled = false;
+    if (count === 1) {
+      void finishDraw();
+    } else {
+      r$('#ctaDraw').textContent = 'Карты вытянуты';
+      stage.querySelector('.arc-reveal-btn')?.focus({ preventScroll: true });
+    }
+  }
+
+  async function finishDraw() {
+    const requestId = state.historyRequestId;
+    const { spread, deck, question } = state;
+    const spreadCfg = SPREADS[spread] || { title: spread };
+    const cards = state.cards.map(c => ({
+      name: c.name, position: c.position, reversed: !!c.reversed, arcana: c.arcana, suit: c.suit,
+    }));
     renderInterpretation();
+    r$('#arcResult').hidden = false;
+    r$('#ctaDraw').textContent = '✓  Готово';
+    r$('#ctaShare').style.display = 'inline-flex';
     trackArc('reading.completed', {
-      feature: 'tarot', spread: state.spread, deck: state.deck,
-      cardCount: state.cards.length, paid: false,
-    }, `reading-complete:${state.historyRequestId}`);
+      feature: 'tarot', spread, deck, cardCount: cards.length, paid: false,
+    }, `reading-complete:${requestId}`);
+    tryVibrate(20);
 
     const stage = r$('#arcStage');
     if (stage) stage.classList.add('is-lit');
-
-    // Сохраняем в backend-историю сразу (без AI-расшифровки)
-    try {
-      const initData = getInitData();
-      const spreadCfg = SPREADS[state.spread] || { title: state.spread };
-      const cards = state.cards.map(c => ({
-        name: c.name,
-        position: c.position,
-        reversed: !!c.reversed,
-        arcana: c.arcana,
-        suit: c.suit,
-      }));
-      // One draw is one logical history action; retries must not duplicate it.
+    const initData = getInitData();    try {
       const res = await GadalkaApi.fetch('/api/history?initData=' + encodeURIComponent(initData), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          type: 'tarot',
-          title: spreadCfg.title,
-          subtitle: state.question || `${cards.length} карт`,
-          payload: { spread: state.spread, spreadName: spreadCfg.title, cards, question: state.question },
-          requestId: state.historyRequestId,
+          type: 'tarot', title: spreadCfg.title, subtitle: question || `${cards.length} карт`,
+          payload: { spread, spreadName: spreadCfg.title, cards, question }, requestId,
         }),
       });
       const data = await res.json().catch(() => ({ ok: false }));
-      if (data.ok && data.id) {
+      if (!data.ok || !data.id) throw new Error('History not saved');
+      const savedEntry = {
+        id: data.id, type: 'tarot', spread, spreadName: spreadCfg.title, title: spreadCfg.title,
+        subtitle: question || `${cards.length} карт`, question, cards, created_at: new Date().toISOString(),
+      };
+      state.history = [savedEntry, ...(state.history || []).filter(h => h.id !== data.id)].slice(0, 30);
+      renderHistory();
+      window.dispatchEvent(new CustomEvent('astro:history-updated'));
+      if (state.historyRequestId === requestId) {
         state.lastEntryId = data.id;
-        const savedEntry = {
-          id: data.id,
-          type: 'tarot',
-          spread: state.spread,
-          spreadName: spreadCfg.title,
-          title: spreadCfg.title,
-          subtitle: state.question || `${cards.length} карт`,
-          question: state.question,
-          cards,
-          created_at: new Date().toISOString(),
-        };
-        state.history = [savedEntry, ...(state.history || []).filter((h) => h.id !== data.id)].slice(0, 30);
-        renderHistory();
-        if (window.dispatchEvent) window.dispatchEvent(new CustomEvent('astro:history-updated'));
-      } else if (!initData) {
-        saveGuestDemoToLocalHistory(spreadCfg, cards);
-      } else {
-        flashToast('Расклад готов, но история не сохранилась. Повторите позже.');
+        renderNotePanel();
       }
     } catch {
-      const initData = getInitData();
-      const spreadCfg = SPREADS[state.spread] || { title: state.spread };
-      const cards = state.cards.map(c => ({
-        name: c.name, position: c.position, reversed: !!c.reversed, arcana: c.arcana, suit: c.suit,
-      }));
-      if (!initData) saveGuestDemoToLocalHistory(spreadCfg, cards);
-      else flashToast('Расклад готов, но история не сохранилась. Проверьте сеть и повторите позже.');
-    }
-
-    // Анимация: для одной карты flip; для мульти — поочерёдная раздача
-    if (state.cards.length === 1) {
-      const cardEl = document.createElement('div');
-      cardEl.id = 'cardStage';
-      cardEl.setAttribute('role', 'img');
-      const c = state.cards[0];
-      cardEl.setAttribute('aria-label', `Карта ${c.name}`);
-      const imgSrc = cardImage(c);
-      const frontContent = imgSrc
-        ? `<img src="${imgSrc}" alt="${escapeHtml(c.name)}" class="arc-card-img ${c.reversed ? 'is-reversed' : ''}">`
-        : `<div class="arc-card-glyph ${c.reversed ? 'is-reversed' : ''}">
-             <div class="arc-card-glyph-symbol">${c.symbol}</div>
-             <div class="arc-card-glyph-name">${escapeHtml(c.name)}</div>
-           </div>`;
-      // 3D-flip не используем (backface-visibility глючит на iOS WebKit).
-      // Вместо этого: back на 700мс → crossfade на front.
-      cardEl.innerHTML = `
-        <div class="arc-card-face arc-card-back"><span class="arc-card-back-mark">⚜</span></div>
-        <div class="arc-card-face arc-card-front arc-card-front--hidden">${frontContent}</div>`;
-      const st = r$('#arcStage');
-      st.innerHTML = '';
-      st.appendChild(cardEl);
-      cardEl.classList.add('is-flipping');
-      setTimeout(() => {
-        // Скрываем back, показываем front — надёжно, без 3D-transform.
-        const back = cardEl.querySelector('.arc-card-back');
-        const front = cardEl.querySelector('.arc-card-front');
-        if (back) back.style.display = 'none';
-        if (front) front.classList.remove('arc-card-front--hidden');
-        r$('#arcResult').classList.add('is-revealed');
-        r$('#ctaDraw').disabled = true;
-        r$('#ctaDraw').textContent = '✓  Готово';
-        r$('#ctaReset').disabled = false;
-        r$('#ctaShare').style.display = 'inline-flex';
-        // History completion must not rebuild an already-running paid AI card.
-        renderNotePanel();
-        tryVibrate(20);
-      }, 700);
-    } else {
-      // мульти — поочерёдная раздача: каждая карта появляется с задержкой
-      renderCards();
-      const st = r$('#arcStage');
-      if (st) {
-        const miniCards = st.querySelectorAll('.arc-mini-card');
-        miniCards.forEach((mc, i) => {
-          mc.classList.add('arc-dealing');
-          mc.style.opacity = '0';
-          mc.style.transform = 'translateY(20px) scale(0.85)';
-          setTimeout(() => {
-            mc.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-            mc.style.opacity = '1';
-            mc.style.transform = '';
-          }, 100 + i * 180);
-        });
+      if (!initData) {
+        const saved = saveGuestDemoToLocalHistory(spreadCfg, cards, { spread, question });
+        if (state.historyRequestId === requestId) {
+          state.lastEntryId = saved.id;
+          renderNotePanel();
+        }
+      } else if (state.historyRequestId === requestId) {
+        flashToast('Расклад готов, но история не сохранилась. Повторите позже.');
       }
-      // Интерпретация появляется после раздачи всех карт
-      const totalDelay = 100 + t.count * 180 + 200;
-      setTimeout(() => {
-        r$('#arcResult').classList.add('is-revealed');
-        r$('#ctaDraw').disabled = true;
-        r$('#ctaDraw').textContent = '✓  Готово';
-        r$('#ctaReset').disabled = false;
-        r$('#ctaShare').style.display = 'inline-flex';
-        // History completion must not rebuild an already-running paid AI card.
-        renderNotePanel();
-        tryVibrate(20);
-      }, totalDelay);
-    }
-  }
+    }  }
 
-  // ── Панель заметки к только что вытянутому раскладу ──
   function renderNotePanel() {
     const slot = r$('#arcNoteSlot');
     if (!slot) return;
@@ -1975,18 +1911,26 @@ ${reading.detail}
 
   function aiKey(spread, cards) {
     // ключ кэша: расклад + вопрос + сами карты, иначе разные вопросы могли видеть старый ответ
-    const cardKey = cards.map(c => `${c.position || '?'}:${c.name || '?'}:${c.reversed ? 'r' : 'u'}`).join('|');
-    return 'arhAi_' + spread + '_' + hashString((state.question || '') + '|' + cardKey);
+    const cfg = templateSpread();
+    const cardKey = cards.map((c, i) => `${cardPositionForAi(c, i)}:${c.name || '?'}:${c.reversed ? 'r' : 'u'}`).join('|');
+    const contextKey = [state.deck, cfg.title || '', (cfg.positions || []).join(','), state.question || '', cardKey].join('|');
+    return 'arhAi_' + spread + '_' + hashString(contextKey);
   }
 
-  function renderAiButton() {
+  function cardPositionForAi(card, index) {
+    if (state.deck === 'all') return card.deckLabel || `Карта ${index + 1}`;
+    const cfg = templateSpread();
+    return (cfg.positions && cfg.positions[index]) || card.position || `#${index + 1}`;
+  }
+
+  function renderAiButton(answer) {
     const slot = r$('#arcAiSlot');
     if (!slot) return;
     if (state.cards.length === 0) { slot.innerHTML = ''; return; }
     // yesno/love/celtic — допустимо, лимит тот же
     const key = aiKey(state.spread, state.cards);
-    let cached = null;
-    try { cached = localStorage.getItem(key); } catch (e) {}
+    let cached = answer;
+    try { cached ||= localStorage.getItem(key); } catch (e) {}
 
     const remaining = getTarotRemaining();
 
@@ -2077,19 +2021,12 @@ ${reading.detail}
     // показать loader
     card.classList.add('is-loading');
     card.classList.remove('is-cta');
-    const body = card.querySelector('.arc-ai-body');
-    card.querySelector('.arc-ai-actions')?.remove();
-    if (!body) {
-      const b = document.createElement('div');
-      b.className = 'arc-ai-body markdown';
-      b.innerHTML = '<div class="arc-ai-spinner"></div><div class="arc-ai-loading-text">Гадалка смотрит в карты…</div>';
-      card.appendChild(b);
-    } else {
-      body.innerHTML = '<div class="arc-ai-spinner"></div><div class="arc-ai-loading-text">Гадалка смотрит в карты…</div>';
-      body.style.display = '';
-    }
-    // увеличить счётчик сразу (optimistic), откатим при ошибке
-    consumeTarotBalance();
+    const body = document.createElement('div');
+    body.className = 'arc-ai-body markdown';
+    body.innerHTML = '<div class="arc-ai-spinner"></div><div class="arc-ai-loading-text">Гадалка смотрит в карты…</div>';
+    card.querySelector('.arc-ai-actions').replaceWith(body);
+    const drawId = state.historyRequestId;
+
     const readingId = `tarot-ai-${crypto.randomUUID()}`;
     trackArc('reading.started', {
       feature: 'tarot_ai', spread: state.spread, paid: true,
@@ -2097,25 +2034,26 @@ ${reading.detail}
 
     try {
       const initData = getInitData();
-      const cards = state.cards.map(c => ({
-        name: c.name, position: c.position, reversed: !!c.reversed,
+      const cards = state.cards.map((c, i) => ({
+        name: c.name, position: cardPositionForAi(c, i), reversed: !!c.reversed,
         arcana: c.arcana, suit: c.suit,
       }));
-      const spreadCfg = SPREADS[state.spread] || { title: state.spread };
+      const spreadCfg = templateSpread();
+      // The server forwards spreadName and card positions to the model, not deck.
+      const deckLabel = state.deck === 'all' ? 'Все колоды' : DECKS[state.deck].label;
       const res = await GadalkaApi.paidFetch('/api/arc/interpret?initData=' + encodeURIComponent(initData), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           spread: state.spread,
-          spreadName: spreadCfg.title,
+          spreadName: [spreadCfg.title, spreadCfg.label, deckLabel].filter(Boolean).join(' · '),
           cards,
           question: state.question || undefined,
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
-        // откатить счётчик
-        rollbackTarotBalance();
+      if (!res.ok || !data.ok || typeof data.interpretation !== 'string' || !data.interpretation.trim()) {
+
         trackArc('reading.failed', {
           feature: 'tarot_ai',
           reason: data?.error === 'insufficient_mana' || data?.error === 'rate_limited'
@@ -2138,12 +2076,15 @@ ${reading.detail}
           return;
         }
         const msg = data?.error === 'llm_failed' ? 'Гадалка временно недоступна. Попробуйте позже.' :
-                    data?.message || ('Ошибка ' + res.status);
+                    data?.message || (res.ok ? 'Гадалка не вернула ответ.' : 'Ошибка ' + res.status);
         if (body) body.innerHTML = '<div class="arc-ai-error">' + escapeHtml(msg) + '</div>';
         card.classList.remove('is-loading');
         return;
       }
       updateManaBalance(data);
+      if (typeof data.remaining === 'number') {
+        state.aiBalance.tarot_spread = { ...state.aiBalance.tarot_spread, remaining: data.remaining };
+      }
       trackArc('reading.completed', {
         feature: 'tarot_ai', spread: state.spread, paid: true,
         manaCost: Number(data.manaCost) || 0,
@@ -2151,7 +2092,7 @@ ${reading.detail}
       // сохранить в кэш + история
       try { localStorage.setItem(key, data.interpretation); } catch (e) {}
       // записать interpretation в backend history если есть lastEntryId
-      if (state.lastEntryId) {
+      if (state.historyRequestId === drawId && state.lastEntryId) {
         try {
           const initData = getInitData();
           await GadalkaApi.fetch(`/api/history/${state.lastEntryId}?initData=${encodeURIComponent(initData)}`, {
@@ -2162,9 +2103,8 @@ ${reading.detail}
         } catch {}
       }
       // перерисовать кнопку (покажет свёрнутую карточку)
-      renderAiButton();
+      if (card.isConnected && state.historyRequestId === drawId) renderAiButton(data.interpretation);
     } catch (e) {
-      rollbackTarotBalance();
       trackArc('reading.failed', {
         feature: 'tarot_ai', reason: 'network_error', paid: true,
       }, `reading-failed:${readingId}`);
@@ -2216,7 +2156,7 @@ ${reading.detail}
       const btnS = r$('#ctaShare');
       if (btnS) btnS.style.display = 'none';
       const res = r$('#arcResult');
-      if (res) res.classList.remove('is-revealed');
+      if (res) res.hidden = true;
     } else {
       mountSpread();
     }
@@ -2282,10 +2222,6 @@ ${reading.detail}
       // Mounting/re-mounting must not erase a reading already drawn by the user.
       // A fresh portal has no cards and still needs the normal spread initialization.
       if (!state.cards.length) setSpread(state.spread, { scroll: false });
-      else {
-        renderCards();
-        renderInterpretation();
-      }
       bindInfoCards();
       bindMobileNav();
       bindHistory();
@@ -2410,6 +2346,8 @@ ${reading.detail}
     const main = root();
     if (main) main.innerHTML = '';
     state.cards = [];
+    state.historyRequestId = null;
+    state.lastEntryId = null;
   }
 
   window.ArcApp = { mount, unmount, setSpread, setDeck, drawN, buildShareText, quickAsk, getState: () => ({ ...state }) };

@@ -299,8 +299,7 @@
 
   function renderDailyCardPriceLabels(card = state.dailyCard) {
     const isCached = hasCachedDailyCardInterpret(card);
-    const teaserBtn = $('#dailyCardDeepBtn');
-    if (teaserBtn) teaserBtn.textContent = isCached ? 'Углублённый разбор открыт' : `Углубить карту · ${DAILY_CARD_INTERPRET_COST} маны`;
+
     const heroBtn = $('#btnHeroAi');
     if (heroBtn && !heroBtn.classList.contains('is-loading')) {
       let icon = heroBtn.querySelector('.hero-ai-btn-icon');
@@ -730,6 +729,15 @@
   const routeTrail = [];
   function goBack() {
     const previous = routeTrail.pop() || { route: 'home', y: 0 };
+    if (currentRoute === 'daily' && previous.route !== 'daily') {
+      const card = $('#heroTarotCard');
+      if (card) {
+        card.dataset.state = 'back';
+        card.setAttribute('aria-label', 'Нажми, чтобы открыть карту');
+      }
+      $('#heroCard')?.setAttribute('data-revealed', 'false');
+      renderDailyCardTeaser(state.dailyCard, false);
+    }
     closeAllPanels();
     activateScreen(previous.route, { remember: false, scroll: false });
     if (previous.route === 'arc') void loadArcPortal();
@@ -739,11 +747,13 @@
   function activateScreen(which, { scroll = true, remember = true } = {}) {
     if (!ROUTES[which]) which = 'home';
     if (remember && which !== currentRoute) routeTrail.push({ route: currentRoute, y: window.scrollY });
+    if (currentRoute === 'daily' && which !== 'daily') document.body.style.removeProperty('--daily-entry-height');
     if (which !== currentRoute) arcRequestId++;
     currentRoute = which;
     const [screen, tab, panel] = ROUTES[which];
     Object.values(ROUTES).forEach(([, , id]) => { if (id && $('#' + id)) $('#' + id).hidden = id !== panel; });
-    $('#dailyCardTeaser').hidden = which === 'daily';
+    const dailyCardRevealed = $('#heroTarotCard')?.dataset.state === 'flipped';
+    $('#dailyCardTeaser').hidden = which === 'daily' || !dailyCardRevealed;
     $('#arcFeatures').hidden = which !== 'arc';
     document.body.dataset.activeRoute = which;
     setBottomTabActive(tab);
@@ -852,17 +862,17 @@
   // -- User chip --------------------------------------------
   function renderUser() {
     const el = $('#userChip');
-    const initial = (state.user.name && state.user.name[0] || '✦').toUpperCase();
-    el.innerHTML = `<span id="userAvatar" aria-hidden="true">${escapeHtml(initial)}</span>`;
-    if (state.user.photo) {
-      const img = document.createElement('img');
-      img.src = state.user.photo;
-      img.alt = '';
-      img.referrerPolicy = 'no-referrer';
-      img.onload = () => { const fallback = $('#userAvatar'); if (fallback) fallback.hidden = true; };
-      img.onerror = () => { img.remove(); const fallback = $('#userAvatar'); if (fallback) fallback.hidden = false; };
-      el.appendChild(img);
-    }
+    const fallback = $('#userAvatar');
+    fallback.textContent = (Array.from(state.user.name.trim())[0] || '✦').toUpperCase();
+    if (!state.user.photo) return;
+    const img = document.createElement('img');
+    img.alt = '';
+    img.hidden = true;
+    img.referrerPolicy = 'no-referrer';
+    img.onload = () => { img.hidden = false; fallback.hidden = true; };
+    img.onerror = () => { img.remove(); fallback.hidden = false; };
+    el.appendChild(img);
+    img.src = state.user.photo;
   }
 
   // -- Tarot Daily ------------------------------------------
@@ -890,7 +900,7 @@
     const c = TarotDaily.calc(tgId, date);
     // Заполняем лицо flip-карты (новая разметка: #heroTarotCard > .tarot-card-inner)
     state.dailyCard = c; // для AI-расшифровки
-    renderDailyCardTeaser(c);
+    renderDailyCardPriceLabels(c);
     const imgEl    = $('#heroImg');
     const nameEl   = $('#heroName');
     const moodEl   = $('#heroMood');
@@ -957,29 +967,61 @@
     renderDailyJournal();
   }
 
-  function renderDailyCardTeaser(c) {
+  function renderDailyCardTeaser(c, revealed = false) {
     const box = $('#dailyCardTeaser');
     if (!box || !c) return;
     const img = $('#dailyCardTeaserImg');
     const glyph = $('#dailyCardTeaserGlyph');
+    const title = $('#dailyCardTeaserTitle');
+    const meaning = $('#dailyCardTeaserMeaning');
+    if (!revealed) {
+      if (img) { img.hidden = true; img.alt = ''; img.removeAttribute('src'); }
+      if (glyph) { glyph.textContent = '✦'; glyph.hidden = false; }
+      if (title) title.textContent = 'Сегодняшний знак';
+      if (meaning) meaning.textContent = 'Открой карту одним касанием, чтобы увидеть её подсказку.';
+      renderDailyCardPriceLabels(c);
+      return;
+    }
     if (img) {
       img.src = DATA.imageFor(c);
       img.alt = c.name || 'Карта дня';
       img.hidden = false;
     }
     if (glyph) glyph.hidden = true;
-    const title = $('#dailyCardTeaserTitle');
-    const meaning = $('#dailyCardTeaserMeaning');
     if (title) title.textContent = c.name || 'Сегодняшний знак';
     if (meaning) meaning.textContent = c.upright || c.advice || c.mood || 'Карта дня готова — открой разбор, чтобы понять её подсказку.';
     renderDailyCardPriceLabels(c);
   }
 
   function openDailyCardDeepDive() {
-    activateScreen('daily');
-    const hero = $('#heroCard');
-    try { hero?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+    activateScreen('daily', { scroll: false });
+    $('#heroTarotCard')?.focus({ preventScroll: true });
     haptic('light');
+  }
+
+  function openDailyCardFromDeck() {
+    const stage = $('#livingDeckDraw');
+    if (!stage || currentRoute !== 'home') return;
+    const source = stage.querySelector('.living-deck-card')?.getBoundingClientRect();
+    // Keep enough document height for the existing viewport when Home collapses.
+    const entryY = window.scrollY;
+    document.body.style.setProperty('--daily-entry-height', `${window.innerHeight + entryY}px`);
+    openDailyCardDeepDive();
+    const card = $('#heroTarotCard');
+    if (!card) return;
+    if (card.dataset.state === 'back') card.click();
+    if (window.scrollY !== entryY) window.scrollTo({ top: entryY, behavior: 'instant' });
+    if (!source || !card.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Move the real, already-interactive card from the deck's viewport bounds.
+    const end = card.getBoundingClientRect();
+    if (!end.width || !end.height) return;
+    const dx = source.left + source.width / 2 - end.left - end.width / 2;
+    const dy = source.top + source.height / 2 - end.top - end.height / 2;
+    card.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(${source.width / end.width}, ${source.height / end.height})` },
+      { transform: 'none' },
+    ], { duration: 360, easing: 'cubic-bezier(.2,.72,.24,1)' });
   }
 
   // -- Daily journal / retention ----------------------------
@@ -1337,26 +1379,34 @@
       renderMoonCard(data);
       renderMoonMonth(data);
     } catch (_) {
-      const title = $('#moonCardTitle');
+      const phase = $('#moonCardPhase');
       const advice = $('#moonCardAdvice');
-      const meta = $('#moonCardMeta');
-      if (title) title.textContent = 'Луна скрылась за облаками';
-      if (advice) advice.textContent = 'Открой позже — календарь обновится автоматически.';
-      if (meta) meta.textContent = 'API временно недоступен';
+      if (phase && !state.moon) phase.textContent = 'Календарь недоступен';
+      if (advice && !state.moon) {
+        advice.textContent = 'Попробуй открыть позже.';
+        advice.hidden = false;
+      }
     }
   }
 
   function renderMoonCard(data) {
     const e = data.today || {};
-    const title = $('#moonCardTitle');
+    const phase = $('#moonCardPhase');
     const advice = $('#moonCardAdvice');
     const meta = $('#moonCardMeta');
     const tile = $('#moonTileMeta');
 
-    if (title) title.textContent = `${e.moon_phase || 'Фаза Луны'} · ${e.moon_sign_emoji || '♋'} ${e.moon_sign_ru || ''}`.trim();
-    if (advice) advice.textContent = moonAdvice(e);
-    if (meta) meta.textContent = `${e.moon_day || '—'} лунный день · ${Math.round(e.moon_phase_angle || 0)}° · ${fmtMoonDate(e.date)}`;
-    if (tile) tile.textContent = `${e.moon_sign_emoji || '🌙'} ${e.moon_day || '—'} день`;
+    if (phase) phase.textContent = e.moon_phase || 'Фаза Луны';
+    if (advice) {
+      advice.textContent = moonAdvice(e).replace(/^(?:Растущая|Убывающая)\s+—\s+(?=[а-яё])/u, '')
+        .replace(/^[а-яё]/u, (letter) => letter.toUpperCase());
+      advice.hidden = false;
+    }
+    if (meta) {
+      meta.textContent = [e.moon_day && `${e.moon_day} лунный день`, e.moon_sign_ru].filter(Boolean).join(' · ');
+      meta.hidden = !meta.textContent;
+    }
+    if (tile) tile.textContent = `${e.moon_day || '—'} лунный день`;
 
   }
 
@@ -1402,21 +1452,21 @@
     const week = Array.isArray(data.daily) ? data.daily.slice(0, 7) : [];
     host.innerHTML = `
       <article class="moon-detail-today">
-        <div class="moon-detail-orb">${e.moon_sign_emoji || '🌙'}</div>
+        <div class="moon-detail-orb" aria-hidden="true">${zodiacIconHtml(e.moon_sign_ru || e.moon_sign_emoji, 'zodiac-icon zodiac-icon-meta') || planetIconHtml({ id: 'Moon' })}</div>
         <div><div class="moon-detail-kicker">Сегодня · ${fmtMoonDate(e.date)}</div>
         <h3>${escapeHtml(e.moon_phase || 'Лунный день')}</h3>
         <p>${escapeHtml(e.moon_phase_desc || moonAdvice(e))}</p></div>
       </article>
       <div class="moon-mini-grid">
-        <div><span>Знак</span><strong>${escapeHtml((e.moon_sign_emoji || '') + ' ' + (e.moon_sign_ru || '—'))}</strong></div>
+        <div><span>Знак</span><strong>${escapeHtml(e.moon_sign_ru || '—')}</strong></div>
         <div><span>Лунный день</span><strong>${escapeHtml(String(e.moon_day || '—'))}/29</strong></div>
       </div>
       <h3 class="moon-section-title">Ближайшие фазы</h3>
       <ul class="moon-list">${phases.map(ph => `<li><span>${fmtMoonDate(ph.date)}</span><strong>${escapeHtml(ph.phase_name || '')}</strong></li>`).join('') || '<li><span>—</span><strong>В этом окне точных фаз нет</strong></li>'}</ul>
       <h3 class="moon-section-title">Смена знака</h3>
-      <ul class="moon-list">${signs.map(ch => `<li><span>${fmtMoonDate(ch.date)}</span><strong>${escapeHtml((ch.sign_emoji || '') + ' ' + (ch.sign_ru || ''))}</strong></li>`).join('')}</ul>
+      <ul class="moon-list">${signs.map(ch => `<li><span>${fmtMoonDate(ch.date)}</span><strong>${zodiacIconHtml(ch.sign_ru || ch.sign_emoji, 'zodiac-icon zodiac-icon-row')} ${escapeHtml(ch.sign_ru || '')}</strong></li>`).join('')}</ul>
       <h3 class="moon-section-title">7 дней</h3>
-      <ul class="moon-list moon-week">${week.map(d => `<li><span>${fmtMoonDate(d.date)}</span><strong>${escapeHtml((d.moon_sign_emoji || '') + ' ' + (d.moon_phase || ''))}</strong></li>`).join('')}</ul>`;
+      <ul class="moon-list moon-week">${week.map(d => `<li><span>${fmtMoonDate(d.date)}</span><strong>${zodiacIconHtml(d.moon_sign_ru || d.moon_sign_emoji, 'zodiac-icon zodiac-icon-row')} ${escapeHtml(d.moon_phase || '')}</strong></li>`).join('')}</ul>`;
   }
 
   function openMoonPanel() {
@@ -1599,7 +1649,7 @@
 
       if (badges) {
         badges.hidden = !parts.length;
-        badges.innerHTML = parts.map((part) => `<span><small>${escapeHtml(part.label)}</small><b>${escapeHtml(part.value)}</b></span>`).join('');
+        badges.innerHTML = parts.map((part) => `<span>${zodiacIconHtml(part.value, 'zodiac-icon zodiac-icon-row')}<small>${escapeHtml(part.label)}</small><b>${escapeHtml(zodiacDisplayName(part.value))}</b></span>`).join('');
       }
       if (primary) { primary.textContent = 'Открыть мою карту'; primary.onclick = openChartPanel; }
       if (secondary) { secondary.hidden = false; secondary.textContent = 'Изменить профиль'; secondary.onclick = openProfilePanel; }
@@ -2190,12 +2240,12 @@
   }
 
   function zodiacDisplayName(value) {
-    return String(value || '').replace(/[♈♉♊♋♌♍♎♏♐♑♒♓☉☾↑]/gu, '').trim();
+    return String(value || '').replace(/[♈♉♊♋♌♍♎♏♐♑♒♓☉☾↑\uFE0E\uFE0F]/gu, '').trim();
   }
 
   function zodiacIconHtml(sign, className) {
     const key = zodiacIconKey(sign);
-    if (!key) return `<span class="zodiac-icon-fallback">${escapeHtml(signSymbol(sign))}</span>`;
+    if (!key) return '';
     return `<img class="${className || 'zodiac-icon'}" data-zodiac="${key}" src="assets/zodiac/${key}.webp" alt="" aria-hidden="true" decoding="async">`;
   }
 
@@ -3433,7 +3483,7 @@
       function keepFocusInside(event) {
         if (event.key === 'Escape') {
           event.preventDefault();
-          finish('daily');
+          finish('home');
           return;
         }
         if (event.key !== 'Tab') return;
@@ -3481,12 +3531,13 @@
         if (appRoot) appRoot.inert = false;
         if (previousFocus && document.contains(previousFocus)) previousFocus.focus();
         requestAnimationFrame(() => {
+          if (action === 'home') return activateScreen('home');
           if (action === 'ask') return openHomeAskFlow();
           if (action === 'dream') return openDreamPanel();
           openDailyCardDeepDive();
         });
       }
-      $bind('.onb-skip', () => finish('daily'));
+      $bind('.onb-skip', () => finish('home'));
       overlay.querySelectorAll('[data-onb-action]').forEach((btn) => {
         btn.addEventListener('click', () => finish(btn.dataset.onbAction || 'daily'));
       });
@@ -3524,7 +3575,7 @@
     $bind('#askClose', goBack);
     $bind('#todayCardBtn',    openDailyCardDeepDive);
     $bind('#dailyCardTeaser', openDailyCardDeepDive);
-    $bind('#livingDeckDraw',  openDailyCardDeepDive);
+    $bind('#livingDeckDraw',  openDailyCardFromDeck);
     $bind('#livingDeckAllCards', openGadaniePortal);
     $bind('#dailyCardDeepBtn', (e) => { e.stopPropagation(); openDailyCardDeepDive(); });
 
@@ -3686,6 +3737,10 @@
   }
 
   function setActiveTab(which) {
+    // Do not restart the Home route's scroll animation when Home is already
+    // the visible route. Other routes still pass through closeAllPanels below.
+    if (which === 'home' && currentRoute === 'home'
+      && document.querySelector('[data-screen-root="home"]:not([hidden])')) return;
     switch (which) {
       case 'home': {
         closeAllPanels();
@@ -4358,6 +4413,7 @@
       card.dataset.state = next;
       card.setAttribute('aria-label', next === 'flipped' ? 'Нажми, чтобы закрыть карту' : 'Нажми, чтобы открыть карту');
       $('#heroCard')?.setAttribute('data-revealed', next === 'flipped' ? 'true' : 'false');
+      renderDailyCardTeaser(state.dailyCard, next === 'flipped');
     };
     card.addEventListener('click', onToggle);
     // Клавиатура (Enter/Space) — у карты tabindex=0

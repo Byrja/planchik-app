@@ -18,8 +18,8 @@ function functionSource(name, nextName) {
 }
 
 test('paid daily-card offer states the concrete result without false personalization', () => {
-  assert.match(html, /Углублённый разбор: смысл карты в контексте дня, конкретный совет и возможная ловушка\. Сохраним в истории\./);
-  assert.match(app, /Углубить толкование · \$\{DAILY_CARD_INTERPRET_COST\} маны/);
+  assert.match(html, /Что учесть сегодня, какой ошибки избежать и с чего начать\. Сохраним совет в истории\./);
+  assert.match(app, /Получить совет · \$\{DAILY_CARD_INTERPRET_COST\} маны/);
   assert.doesNotMatch(functionSource('renderDailyCardPriceLabels', 'getHomeAskSelection'), /Личный разбор|персональн/i);
 });
 
@@ -46,7 +46,7 @@ test('insufficient mana stays in-app and package rows show utility', () => {
   assert.ok(lowBalanceBranch, 'low-balance branch must exist');
   assert.doesNotMatch(lowBalanceBranch[1], /openStarsTopup/);
   assert.match(limit, /btn\.onclick = openStarsPanel/);
-  assert.match(app, /7 маны за углубление · хватит на \$\{Math\.floor\(pack\.mana \/ DAILY_CARD_INTERPRET_COST\)\}×/);
+  assert.match(app, /Разборов по \$\{DAILY_CARD_INTERPRET_COST\} маны: \$\{Math\.floor\(pack\.mana \/ DAILY_CARD_INTERPRET_COST\)\}/);
 });
 
 test('successful paid interpretation confirms debit and history persistence', () => {

@@ -1240,11 +1240,18 @@ ${reading.detail}
           </div>`;
         }).join('')}</div>`;
       const buttons = [...stage.querySelectorAll('.arc-reveal-btn')];
+      const faces = state.cards.map(c => {
+        const src = cardImage(c);
+        if (!src) return null;
+        const img = new Image();
+        img.src = src;
+        return img;
+      });
       buttons.forEach((button, i) => {
         button.onclick = (event) => {
           if (button.disabled || !button.isConnected) return;
           const c = state.cards[i];
-          const imgSrc = cardImage(c);
+          const img = faces[i];
           const reversed = c.reversed ? ' is-reversed' : '';
           const face = button.parentElement;
           const back = document.createElement('span');
@@ -1253,9 +1260,13 @@ ${reading.detail}
           back.append(...button.childNodes);
           button.remove();
           face.classList.add('is-open');
-          face.innerHTML = imgSrc
-            ? `<img src="${imgSrc}" alt="" class="arc-mini-card-img${reversed}">`
-            : `<div class="arc-mini-card-glyph${reversed}" aria-hidden="true">${escapeHtml(c.symbol || '✦')}</div>`;
+          if (img) {
+            img.alt = '';
+            img.className = `arc-mini-card-img${reversed}`;
+            face.append(img);
+          } else {
+            face.innerHTML = `<div class="arc-mini-card-glyph${reversed}" aria-hidden="true">${escapeHtml(c.symbol || '✦')}</div>`;
+          }
           face.append(back);
           face.nextElementSibling.textContent = c.name;
           const progress = stage.querySelector('.arc-reveal-progress');
@@ -1941,7 +1952,7 @@ ${reading.detail}
           <div class="arc-ai-head">
             <span class="arc-ai-orb">🔮</span>
             <div>
-              <div class="arc-ai-title">Ответ Гадалки по вашему вопросу</div>
+              <div class="arc-ai-title">Ответ на твой вопрос</div>
               <div class="arc-ai-sub">сохранено · осталось сегодня: ${remaining}/${TAROT_AI_LIMIT_FALLBACK}</div>
             </div>
           </div>
@@ -1961,7 +1972,7 @@ ${reading.detail}
           <div class="arc-ai-head">
             <span class="arc-ai-orb">🔮</span>
             <div>
-              <div class="arc-ai-title">Ответ Гадалки по вашему вопросу</div>
+              <div class="arc-ai-title">Ответ на твой вопрос</div>
               <div class="arc-ai-sub">лимит ${TAROT_AI_LIMIT_FALLBACK}/день исчерпан · сброс в полночь UTC</div>
             </div>
           </div>
@@ -1979,11 +1990,11 @@ ${reading.detail}
         <div class="arc-ai-head">
           <span class="arc-ai-orb">🔮</span>
           <div>
-            <div class="arc-ai-title">Ответ Гадалки по вашему вопросу</div>
+            <div class="arc-ai-title">Ответ на твой вопрос</div>
             <div class="arc-ai-sub">Гадалка · осталось сегодня: ${remaining}/${TAROT_AI_LIMIT_FALLBACK}</div>
           </div>
         </div>
-        <p class="arc-ai-pitch">Гадалка свяжет ваш вопрос с выпавшими картами: прямой ответ, скрытый узел и одно действие здесь и сейчас. Любовные и быстрые форматы специально сделаны короткими и шерибельными. Новый AI-разбор — 7 маны. Сохранённый ответ открывается без нового запроса.</p>
+        <p class="arc-ai-pitch">Как карты связаны с твоим вопросом и какой шаг можно сделать? Разбор с ИИ — 7 маны. ${state.manaBalance?.starterAvailable === true && state.manaBalance.bonus >= 7 ? '🎁 Стартового подарка хватает. Спишется 7 бонусной маны.' : 'Сохранённый ответ можно перечитать бесплатно.'}</p>
         <div class="arc-ai-actions">
           <button type="button" class="arc-ai-go" data-action="go">🔮  Получить ответ · 7 маны</button>
         </div>

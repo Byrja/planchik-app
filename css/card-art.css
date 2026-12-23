@@ -1,0 +1,82 @@
+/* Illustrated backs: keep the full gold frame visible. */
+#onboarding .onb-illust, #livingDeckDraw .living-deck-card,
+body .arc-reveal-grid .arc-reveal-btn, body .arc-card-face.arc-card-back {
+  background: #210c21 url('../img/cards/back-moon.webp') center / contain no-repeat !important;
+  border: none !important;
+  border-radius: 7px !important;
+  box-shadow: 0 6px 16px #0004 !important;
+}
+#onboarding .onb-illust {
+  width: min(138px, 19vh) !important;
+  height: min(207px, 28.5vh) !important;
+  margin: 0 auto 12px !important;
+}
+#livingDeckDraw .living-deck-card {
+  background-image: url('../img/cards/back-sun.webp') !important;
+  translate: 0 -22px;
+  width: 94px !important;
+  height: 141px !important;
+}
+#onboarding .onb-illust svg, #livingDeckDraw .living-deck-card::before,
+#livingDeckDraw .living-deck-card::after, .arc-reveal-btn .arc-compass,
+.arc-reveal-btn::before, .arc-reveal-btn::after, .arc-card-back-mark { display: none !important; }
+body .arc-reveal-grid .arc-reveal-btn:enabled {
+  box-shadow: 0 0 12px #ffbd5377 !important;
+}
+.arc-reveal-btn .arc-open-caption, .arc-reveal-btn .arc-card-index {
+  background: #210c21;
+  border-radius: 5px;
+  padding: 2px 4px;
+}
+
+#heroTarotCard .tarot-card-back {
+  background: #210c21 url('../img/cards/back-sun.webp') center / contain no-repeat !important;
+}
+#heroTarotCard .tarot-card-back > *, .arc-turn-back .arc-compass,
+.arc-turn-back::before { display: none !important; }
+#extraCard .extra-turn { position: relative; width: 116px; height: 200px; margin: auto; }
+#extraCard #extraImg { width: 100%; height: 100%; object-fit: contain; margin: 0; }
+#arcStage .arc-turn-back, .extra-turn::before {
+  content: ''; position: absolute; inset: 0; z-index: 2;
+  background: #210c21 url('../img/cards/back-moon.webp') center / contain no-repeat;
+  border: none; border-radius: 6px; visibility: hidden;
+}
+#arcStage .arc-turn-back span { background: #210c21; padding: 2px 4px; border-radius: 5px; }
+@media (prefers-reduced-motion: no-preference) {
+  #heroTarotCard.turning .tarot-card-inner {
+    animation: daily-turn 900ms ease-in-out;
+    transform-style: preserve-3d; transition: none;
+  }
+  #heroTarotCard.turning .tarot-card-face { backface-visibility: hidden; }
+  #heroTarotCard.turning .tarot-card-front { transform: rotateY(180deg); transition: none; }
+  #arcStage .arc-reveal-face.is-open, #extraCard[open] .extra-turn {
+    animation: slot-turn 900ms linear;
+  }
+  #arcStage .arc-reveal-face .arc-turn-back, #extraCard[open] .extra-turn::before {
+    animation: cover-turn 900ms step-end both;
+  }
+  #arcStage .is-open + .arc-mini-card-name, #extraCard[open] :is(#extraName,#extraHint),
+  #heroTarotCard.turning ~ :is(#heroMeaning,#heroText) { animation: turn-caption 900ms both; }
+  #heroTarotCard.turning .tarot-card-front::after, #arcStage .arc-reveal-face.is-open::after, #extraCard[open] .extra-turn::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(circle at 22% 30%, #fff8ac 1px, transparent 2px),
+      radial-gradient(circle at 77% 65%, #fff8ac 1px, transparent 2px),
+      linear-gradient(115deg, transparent 30%, #ffdf8477, transparent 68%);
+    opacity: 0; animation: turn-light 900ms;
+  }
+}
+@keyframes daily-turn {
+  from { transform: perspective(800px) rotateY(0); }
+  50% { transform: perspective(800px) translateY(-7px) rotateY(90deg); }
+  to { transform: perspective(800px) rotateY(180deg); }
+}
+/* Swap the two flat layers edge-on so reversed card art keeps its orientation. */
+@keyframes slot-turn {
+  from { transform: perspective(600px) rotateY(0); animation-timing-function: ease-in; }
+  49.99% { transform: perspective(600px) translateY(-5px) rotateY(90deg); }
+  50% { transform: perspective(600px) translateY(-5px) rotateY(-90deg); animation-timing-function: ease-out; }
+  to { transform: perspective(600px) rotateY(0); }
+}
+@keyframes cover-turn { from { visibility: visible; } 50%,to { visibility: hidden; } }
+@keyframes turn-caption { 0%,65% { opacity: 0; } to { opacity: 1; } }
+@keyframes turn-light { 0%,60%,100% { opacity: 0; } 78% { opacity: .8; } }

@@ -34,9 +34,9 @@
     if (!target) return;
     const screen = target.getAttribute('data-screen');
     const onbAction = target.getAttribute('data-onb-action');
-    const label = (screen || target.id || target.textContent || 'unknown').trim().replace(/\s+/g, ' ').slice(0, 100);
+    const label = (screen || target.id || target.getAttribute('data-action') || 'unknown').trim().replace(/\s+/g, ' ').slice(0, 100);
     if (screen && !target.classList.contains('panel-close')) trackUi('feature.start', { feature: screen });
-    if (onbAction) trackUi('feature.start', { feature: onbAction, source: 'onboarding' });
+    if (onbAction && onbAction !== 'ask') trackUi('feature.start', { feature: onbAction, source: 'onboarding' });
     trackUi('ui.click', { label, tag: target.tagName.toLowerCase() });
   }, { passive: true });
   window.addEventListener('error', (event) => {
@@ -283,7 +283,7 @@
 
   function getDailyCardCacheKey(card = state.dailyCard) {
     if (!card || !card.name) return '';
-    return `heroAi:${card.name}:${card.reversed ? 'r' : 'u'}:${DATA.todayKey()}`;
+    return `heroAi:${state.user.id || 'guest'}:${card.name}:${card.reversed ? 'r' : 'u'}:${DATA.todayKey()}`;
   }
 
   function hasCachedDailyCardInterpret(card = state.dailyCard) {
@@ -311,7 +311,7 @@
       }
       icon.textContent = '✨';
       heroBtn.appendChild(icon);
-      heroBtn.append(` ${isCached ? 'Углублённый разбор открыт' : `Углубить толкование · ${DAILY_CARD_INTERPRET_COST} маны`}`);
+      heroBtn.append(` ${isCached ? 'Углублённый разбор открыт' : `Получить совет · ${DAILY_CARD_INTERPRET_COST} маны`}`);
     }
   }
 
@@ -324,25 +324,13 @@
 
   function renderHomeAskMeter() {
     const meter = $('#homeAskMeter');
-    const price = $('#homeAskPrice');
-    if (price) price.textContent = `${HOME_ASK_COST} маны`;
-    if (!meter) return;
-    const total = state.manaBalance && typeof state.manaBalance.total === 'number' ? state.manaBalance.total : null;
-    if (total === null) {
-      meter.textContent = `Цена: ${HOME_ASK_COST} маны · баланс загружается…`;
-      meter.classList.remove('is-low');
-      return;
-    }
-    const missing = HOME_ASK_COST - total;
-    meter.textContent = missing > 0
-      ? `Цена: ${HOME_ASK_COST} маны · у тебя ${total}, не хватает ${missing} — пополни Stars перед отправкой`
-      : `Цена: ${HOME_ASK_COST} маны · у тебя ${total}, можно гадать`;
-    meter.classList.toggle('is-low', missing > 0);
+    if (meter) meter.textContent = `Разбор с ИИ по желанию · ${HOME_ASK_COST} маны`;
   }
 
   function openHomeAskFlow(prefill) {
     closeAllPanels();
     activateScreen('ask');
+    trackUi('feature.start', { feature: 'ask' });
     const flow = $('#homeAskFlow');
     if (!flow) { openGadaniePortal(); return; }
     flow.hidden = false;
@@ -361,14 +349,8 @@
 
   async function submitHomeAskFlow() {
     const { question, spread } = getHomeAskSelection();
-    if (question.length < 3) { flashToast('Напишите вопрос хотя бы в пару слов'); openHomeAskFlow(); return; }
-    const total = state.manaBalance && typeof state.manaBalance.total === 'number' ? state.manaBalance.total : null;
-    if (total !== null && total < HOME_ASK_COST) {
-      renderHomeAskMeter();
-      flashToast(`Не хватает маны: нужно ${HOME_ASK_COST}`);
-      openStarsTopup();
-      return;
-    }
+    if (question.length < 3) { flashToast('Напиши вопрос в пару слов'); $('#homeAskInput')?.focus(); return; }
+
     if (await openGadaniePortal()) {
       if (window.ArcApp.quickAsk) window.ArcApp.quickAsk({ question, spread });
     }
@@ -400,7 +382,7 @@
       if (mana) {
         grid.innerHTML = `
           <div class="stars-balance-card mana-balance-main"><span class="stars-balance-label">Всего маны</span><strong>${mana.total}</strong><span class="stars-balance-sub">тратится на расклады, сонник и совместимость</span></div>
-          <div class="stars-balance-card"><span class="stars-balance-label">Бонусная</span><strong>${mana.bonus}</strong><span class="stars-balance-sub">cap ${mana.bonusCap ?? 15}, сгорает</span></div>
+          <div class="stars-balance-card"><span class="stars-balance-label">Бонусная</span><strong>${mana.bonus}</strong><span class="stars-balance-sub">лимит ${mana.bonusCap ?? 15}, сгорает</span></div>
           <div class="stars-balance-card"><span class="stars-balance-label">Платная</span><strong>${mana.paid}</strong><span class="stars-balance-sub">не сгорает</span></div>`;
       } else {
         const features = ['tarot_spread', 'chart_interpret', 'daily_card_interpret'];
@@ -414,7 +396,7 @@
     }
     const list = $('#starsPackList');
     if (list) {
-      list.innerHTML = packs.map((pack) => `<button type="button" class="stars-pack-row" data-stars-topup><span><strong>${escapeHtml(pack.label || (pack.mana + ' маны'))}</strong><small>7 маны за углубление · хватит на ${Math.floor(pack.mana / DAILY_CARD_INTERPRET_COST)}×</small></span><b>${pack.stars} ⭐</b></button>`).join('');
+      list.innerHTML = packs.map((pack) => `<button type="button" class="stars-pack-row" data-stars-topup><span><strong>${escapeHtml(pack.label || (pack.mana + ' маны'))}</strong><small>Разборов по ${DAILY_CARD_INTERPRET_COST} маны: ${Math.floor(pack.mana / DAILY_CARD_INTERPRET_COST)}</small></span><b>${pack.stars} ⭐</b></button>`).join('');
       list.querySelectorAll('[data-stars-topup]').forEach((btn) => { btn.onclick = openStarsTopup; });
     }
     renderReferralManaCard();
@@ -446,7 +428,7 @@
     const botLink = Number.isFinite(id) && id > 0
       ? `https://t.me/astro_byrbot?start=ref_${id}`
       : 'https://t.me/astro_byrbot?start=ref_0';
-    const text = '🔮 Идём в Гадалку: тебе — стартовая мана на первые расклады, мне — +10 маны за приглашение. Карта дня, Таро и натальная карта внутри ✨';
+    const text = '🔮 Какая карта выпадет тебе сегодня? Открой карту дня или задай свой вопрос. Расклад бесплатно ✨';
     return `https://t.me/share/url?url=${encodeURIComponent(botLink)}&text=${encodeURIComponent(text)}`;
   }
 
@@ -728,16 +710,8 @@
   let currentRoute = 'home';
   const routeTrail = [];
   function goBack() {
+    if ($('#extraCard').open) return $('#extraCard').close();
     const previous = routeTrail.pop() || { route: 'home', y: 0 };
-    if (currentRoute === 'daily' && previous.route !== 'daily') {
-      const card = $('#heroTarotCard');
-      if (card) {
-        card.dataset.state = 'back';
-        card.setAttribute('aria-label', 'Нажми, чтобы открыть карту');
-      }
-      $('#heroCard')?.setAttribute('data-revealed', 'false');
-      renderDailyCardTeaser(state.dailyCard, false);
-    }
     closeAllPanels();
     activateScreen(previous.route, { remember: false, scroll: false });
     if (previous.route === 'arc') void loadArcPortal();
@@ -752,8 +726,7 @@
     currentRoute = which;
     const [screen, tab, panel] = ROUTES[which];
     Object.values(ROUTES).forEach(([, , id]) => { if (id && $('#' + id)) $('#' + id).hidden = id !== panel; });
-    const dailyCardRevealed = $('#heroTarotCard')?.dataset.state === 'flipped';
-    $('#dailyCardTeaser').hidden = which === 'daily' || !dailyCardRevealed;
+    if (which === 'home' || which === 'daily') syncDailyCard();
     $('#arcFeatures').hidden = which !== 'arc';
     document.body.dataset.activeRoute = which;
     setBottomTabActive(tab);
@@ -800,8 +773,13 @@
 
     if (state.user.startParam === 'mychart') setTimeout(openChartPanel, 50);
 
-    // Карта дня из бота: сразу раскрывается чтение без промежуточной навигации.
-    if (state.user.startParam === 'daily') setTimeout(openDailyCardDeepDive, 50);
+    // Open only the selected surface; reveal and spending require separate taps.
+    switch (state.user.startParam) {
+      case 'ask': openHomeAskFlow(); break;
+      case 'love': openHomeAskFlow('Что сейчас происходит в любви и какой шаг мне сделать?'); break;
+      case 'dream': openDreamPanel(); break;
+      case 'daily': openDailyCardDeepDive(); break;
+    }
 
     // Compat deep-link: /start compat_<tgId>
     const compatTgId = parseCompatStartParam();
@@ -897,7 +875,15 @@
   function renderTarot() {
     const tgId = state.user.id || 1; // dev fallback
     const date = DATA.todayKey();
-    const c = TarotDaily.calc(tgId, date);
+    $('#dailyJournalDisclosure').open = false;
+    state.dailyDate = date;
+    const saved = loadDailyJournal()[date];
+    const index = saved?.index;
+    state.dailyOpened = Number.isInteger(index) && !!DATA.CARDS[index];
+    const c = state.dailyOpened ? { ...DATA.CARDS[index], index } : TarotDaily.calc(tgId, date);
+    $('#heroAiReading').hidden = true;
+    $('#heroAiReading').replaceChildren();
+    $('#btnHeroAi').classList.remove('is-active');
     // Заполняем лицо flip-карты (новая разметка: #heroTarotCard > .tarot-card-inner)
     state.dailyCard = c; // для AI-расшифровки
     renderDailyCardPriceLabels(c);
@@ -910,6 +896,7 @@
     const elemEl   = $('#heroElement');
     if (imgEl) {
       // Реальная JPG Rider-Waite-Smith вместо unicode-глифа
+      imgEl.loading = 'eager';
       imgEl.src = DATA.imageFor(c);
       imgEl.alt = c.name || 'Карта таро';
     }
@@ -957,40 +944,49 @@
       const tg = $('#btnReadingToggle');
       if (tg) tg.setAttribute('aria-expanded', 'false');
     }
-    // A daily card always opens back-up. Revealing it is an explicit action.
-    const card = $('#heroTarotCard');
-    if (card) {
-      card.dataset.state = 'back';
-      card.setAttribute('aria-label', 'Нажми, чтобы открыть карту');
-      $('#heroCard')?.setAttribute('data-revealed', 'false');
-    }
-    renderDailyJournal();
+    setDailyFace(state.dailyOpened);
+    renderDailyCardTeaser();
+    if (state.dailyOpened) renderDailyJournal();
   }
 
-  function renderDailyCardTeaser(c, revealed = false) {
+  function setDailyFace(open) {
+    const card = $('#heroTarotCard');
+    card.dataset.state = open ? 'flipped' : 'back';
+    card.setAttribute('aria-label', open ? 'Нажми, чтобы закрыть карту' : 'Нажми, чтобы открыть карту');
+    $('#heroCard').dataset.revealed = String(open);
+  }
+
+  function syncDailyCard() {
+    if (state.dailyDate !== DATA.todayKey()) {
+      $('#extraCard').close();
+      renderTarot();
+    } else if (currentRoute === 'daily') {
+      setDailyFace(state.dailyOpened);
+    }
+  }
+
+  function renderDailyCardTeaser() {
+    const c = state.dailyCard;
     const box = $('#dailyCardTeaser');
-    if (!box || !c) return;
+    box.hidden = !state.dailyOpened;
+    $('#dailyDeck').hidden = state.dailyOpened;
     const img = $('#dailyCardTeaserImg');
-    const glyph = $('#dailyCardTeaserGlyph');
-    const title = $('#dailyCardTeaserTitle');
-    const meaning = $('#dailyCardTeaserMeaning');
-    if (!revealed) {
-      if (img) { img.hidden = true; img.alt = ''; img.removeAttribute('src'); }
-      if (glyph) { glyph.textContent = '✦'; glyph.hidden = false; }
-      if (title) title.textContent = 'Сегодняшний знак';
-      if (meaning) meaning.textContent = 'Открой карту одним касанием, чтобы увидеть её подсказку.';
-      renderDailyCardPriceLabels(c);
+    $('#dailyCardTeaserTitle').textContent = state.dailyOpened ? c.name : '';
+    $('#dailyCardTeaserMeaning').textContent = state.dailyOpened ? c.mood || c.advice : '';
+    img.onerror = null;
+    if (!state.dailyOpened) {
+      img.removeAttribute('src');
+      img.alt = '';
+      delete box.dataset.index;
       return;
     }
-    if (img) {
+    box.dataset.index = c.index;
+    img.alt = c.name;
+    img.onerror = () => {
+      img.onerror = null;
       img.src = DATA.imageFor(c);
-      img.alt = c.name || 'Карта дня';
-      img.hidden = false;
-    }
-    if (glyph) glyph.hidden = true;
-    if (title) title.textContent = c.name || 'Сегодняшний знак';
-    if (meaning) meaning.textContent = c.upright || c.advice || c.mood || 'Карта дня готова — открой разбор, чтобы понять её подсказку.';
-    renderDailyCardPriceLabels(c);
+    };
+    img.src = DATA.imageFor(c);
   }
 
   function openDailyCardDeepDive() {
@@ -1025,7 +1021,7 @@
   }
 
   // -- Daily journal / retention ----------------------------
-  const DAILY_JOURNAL_KEY = 'dailyJournal:v1';
+  const DAILY_JOURNAL_KEY = `dailyJournal:v2:${state.user.id || 'guest'}`;
   const OUTCOME_LABELS = { hit: 'сбылось', partial: 'частично', miss: 'не про меня' };
 
   function loadDailyJournal() {
@@ -1044,6 +1040,7 @@
     data[date] = {
       ...data[date],
       date,
+      index: state.dailyOpened ? c.index : undefined,
       card: c.name || data[date].card || '',
       mood: c.mood || data[date].mood || '',
       suit: c.suit || data[date].suit || '',
@@ -1618,7 +1615,9 @@
       renderHomeProfileState();
       return;
     }
-    if (chartMeta) chartMeta.textContent = hasProfile ? 'создать карту' : 'натальная';
+    if (chartMeta) chartMeta.textContent = state.backendChart.error ? 'повторить загрузку'
+      : !state.backendChart.loaded || state.backendChart.loading ? 'загрузка…'
+      : hasProfile ? 'создать карту' : 'натальная';
     if (profileMeta) profileMeta.textContent = hasProfile ? 'профиль заполнен' : 'заполнить';
     $('#tileChart')?.classList.toggle('is-empty', !hasProfile);
     $('#tileProfile')?.classList.toggle('is-empty', !hasProfile);
@@ -1640,10 +1639,25 @@
     const secondary = $('#homeProfileStateSecondary');
     card.classList.toggle('is-empty', !hasProfile);
     card.classList.toggle('has-chart', !!chart);
+    const { loaded, loading, error } = state.backendChart;
+    if (primary) primary.hidden = false;
+    if (!chart && (!loaded || loading || error)) {
+      if (kicker) kicker.textContent = 'Натальная карта';
+      if (title) title.textContent = error || 'Загружаю карту…';
+      if (text) text.textContent = '';
+      if (badges) badges.hidden = true;
+      if (secondary) secondary.hidden = true;
+      if (primary) {
+        primary.hidden = !error;
+        primary.textContent = 'Попробовать снова';
+        primary.onclick = () => loadBackendChart();
+      }
+      return;
+    }
 
     if (chart) {
       const parts = chartBadgeParts(chart);
-      if (kicker) kicker.textContent = 'Карта готова';
+      if (kicker) kicker.textContent = error || 'Карта готова';
       if (title) title.textContent = 'Моя натальная карта';
       if (text) text.textContent = 'Натальная карта уже сохранена — можно открыть разбор или обновить данные профиля.';
 
@@ -2094,27 +2108,57 @@
     openCompatShare(text, buildCompatShareUrl());
   }
 
-  async function loadBackendChart() {
+    let chartRequest = 0;
+  async function loadBackendChart(create = false) {
+    const view = state.backendChart;
+    if (view.creating) return;
+    const request = ++chartRequest;
     const initData = getInitData();
-    if (!initData) return;
-    state.backendChart.loading = true;
+    const previous = view.chart;
+    view.creating = create;
+    view.loading = true;
+    view.error = '';
+    if (create || !previous) refreshChartView();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), create ? 30000 : 12000);
     try {
-      const res = await GadalkaApi.fetch('/api/chart/latest?initData=' + encodeURIComponent(initData));
-      const data = await res.json().catch(() => ({ ok: false, error: 'bad_response' }));
-      state.backendChart.loaded = true;
-      state.backendChart.loading = false;
-      if (res.ok && data.ok && data.chart) {
-        state.backendChart.chart = normalizeBackendChart(data.chart);
-        state.backendChart.error = '';
+      if (!initData) throw new Error('auth');
+      const res = await GadalkaApi.fetch('/api/chart/latest?initData=' + encodeURIComponent(initData), {
+        method: create ? 'POST' : 'GET', signal: controller.signal, cache: 'no-store',
+      });
+      const data = await res.json();
+      if (request !== chartRequest) return;
+      if (!create && res.status === 404 && data.error === 'no_chart') {
+        view.chart = null;
+      } else if (res.ok && data.ok && data.chart?.chartData?.planets) {
+        view.chart = normalizeBackendChart(data.chart);
+        if (create) flashToast('Карта готова');
       } else {
-        state.backendChart.chart = null;
-        state.backendChart.error = data.message || data.error || 'no_chart';
+        if (res.status === 401 || res.status === 403) view.chart = null;
+        view.error = create && data.message || 'Не удалось загрузить карту';
       }
-    } catch (e) {
-      state.backendChart.loaded = true;
-      state.backendChart.loading = false;
-      state.backendChart.chart = null;
-      state.backendChart.error = 'network';
+    } catch {
+      if (request !== chartRequest) return;
+      if (!initData) view.chart = null;
+      view.error = 'Не удалось загрузить карту';
+    } finally {
+      clearTimeout(timer);
+      if (request === chartRequest) {
+        view.loaded = true;
+        view.loading = view.creating = false;
+        const same = previous && previous.id === view.chart?.id;
+        if (!same) state.chartAi = { remaining: state.chartAi.remaining };
+        refreshChartView(same && previous.cost === view.chart.cost && !create);
+      }
+    }
+  }
+
+  function refreshChartView(unchanged = false) {
+    updateAstroTileMeta();
+    if (!profileEditing && !$('#panelProfile')?.hidden) renderProfile();
+    if (!$('#panelChart')?.hidden) {
+      if (unchanged && $('#chartAiSlot')) renderChartNotice();
+      else renderChart();
     }
   }
 
@@ -2135,13 +2179,14 @@
     const aspects = Array.isArray(data.aspects) ? data.aspects.map(normalizeBackendAspect).filter(Boolean) : [];
     return {
       id: record.id,
+      cost: record.interpretationCost,
       birthDate: record.birthDate,
       birthTime: record.birthTime,
       birthPlace: record.birthPlace,
       createdAt: record.createdAt,
       sunSign: signText(planetsObj.Sun),
       moonSign: signText(planetsObj.Moon),
-      ascendant: signText(data.ascendant),
+      ascendant: record.birthTime ? signText(data.ascendant) : '',
       planets,
       aspects,
       elements: formatBackendElements(data.elements),
@@ -2266,58 +2311,43 @@
     if (profileBtn) profileBtn.onclick = openProfilePanel;
   }
 
-  async function createBackendChart() {
-    const initData = getInitData();
-    if (!initData) {
-      flashToast('Не удалось получить initData. Перезайди в Mini App из бота.');
+  function createBackendChart() {
+    return loadBackendChart(true);
+  }
+
+  function renderChartNotice() {
+    const notice = $('#chartNotice');
+    if (!notice) return;
+    const { error, chart, loading } = state.backendChart;
+    notice.replaceChildren();
+    if (loading) {
+      notice.textContent = 'Загружаю карту…';
       return;
     }
-    const btn = $('#chartCtaCreate');
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = 'Считаю карту…';
-    }
-    state.backendChart.loading = true;
-    renderChart();
-    try {
-      const res = await GadalkaApi.fetch('/api/chart/latest?initData=' + encodeURIComponent(initData), { method: 'POST' });
-      const data = await res.json().catch(() => ({ ok: false, error: 'bad_response' }));
-      state.backendChart.loaded = true;
-      state.backendChart.loading = false;
-      if (res.ok && data.ok && data.chart) {
-        state.backendChart.chart = normalizeBackendChart(data.chart);
-        state.backendChart.error = '';
-        flashToast('Карта создана');
-        haptic('success');
-      } else {
-        state.backendChart.chart = null;
-        state.backendChart.error = data.message || data.error || 'Не удалось создать карту';
-        flashToast(state.backendChart.error);
-      }
-      renderChart();
-    } catch (e) {
-      state.backendChart.loaded = true;
-      state.backendChart.loading = false;
-      state.backendChart.chart = null;
-      state.backendChart.error = 'Ошибка сети. Попробуй ещё раз.';
-      flashToast(state.backendChart.error);
-      renderChart();
+    if (!error) return;
+    notice.textContent = error + ' ';
+    const retry = document.createElement('button');
+    retry.className = 'btn btn-ghost';
+    retry.textContent = 'Попробовать снова';
+    retry.onclick = () => loadBackendChart();
+    notice.append(retry);
+    if (!chart) {
+      const profile = retry.cloneNode();
+      profile.textContent = 'Профиль';
+      profile.onclick = openProfilePanel;
+      notice.append(profile);
     }
   }
 
   function renderChart() {
     const root = $('#chartContent');
     if (!root) return;
-    if (state.backendChart.loading) {
-      root.innerHTML = '<p class="chart-empty">Загружаю сохранённую карту из бэкенда…</p>';
-      updateAstroTileMeta();
-      return;
-    }
-    const chart = state.backendChart.chart;
+    const { chart, loaded, loading, error } = state.backendChart;
     if (!chart) {
-      renderCreateChartCta(root, state.backendChart.error && state.backendChart.error !== 'no_chart'
-        ? state.backendChart.error
-        : 'Заполните дату, точное время и город рождения в профиле — Mini App рассчитает настоящую натальную карту с теми же Солнцем, Луной, ASC и аспектами.');
+      if (!loaded || loading || error) {
+        root.innerHTML = '<div class="chart-empty" id="chartNotice">Загружаю карту…</div>';
+        if (loaded || loading) renderChartNotice();
+      } else renderCreateChartCta(root);
       updateAstroTileMeta();
       return;
     }
@@ -2325,6 +2355,7 @@
       .map(([k, v]) => `${k}: ${v}`)
       .join(' · ');
     root.innerHTML = `
+      <div id="chartNotice" role="status"></div>
       <div class="chart-summary">
         <div class="chart-big">
           <div class="chart-big-item" aria-label="Характер: ${escapeHtml(chart.sunSign)}">
@@ -2337,11 +2368,11 @@
             <span class="value">${escapeHtml(zodiacDisplayName(chart.moonSign))}</span>
             <span class="label">Эмоции</span>
           </div>
-          <div class="chart-big-item" aria-label="Образ: ${escapeHtml(chart.ascendant)}">
+          ${chart.ascendant ? `<div class="chart-big-item" aria-label="Образ: ${escapeHtml(chart.ascendant)}">
             <span class="chart-big-symbol" aria-hidden="true">${zodiacIconHtml(chart.ascendant, 'zodiac-icon zodiac-icon-hero')}</span>
             <span class="value">${escapeHtml(zodiacDisplayName(chart.ascendant))}</span>
             <span class="label">Образ</span>
-          </div>
+          </div>` : ''}
         </div>
         <p class="chart-meta">${elements}</p>
       </div>
@@ -2355,6 +2386,7 @@
         <div class="chart-ai-topup" id="chartAiTopup"></div>
       </div>
     `;
+    renderChartNotice();
     renderPlanetTable(chart.planets);
     renderAspects(chart.aspects);
     updateAstroTileMeta();
@@ -2436,6 +2468,9 @@
     const slot = $('#chartAiSlot');
     if (!slot) return;
     const ai = state.chartAi;
+    const cost = state.backendChart.chart?.cost;
+    if (ai.pending) { slot.textContent = 'Готовлю разбор…'; return; }
+    if (!Number.isSafeInteger(cost) || cost < 0) { slot.textContent = 'Стоимость недоступна. Открой карту позже.'; return; }
 
     // 1) уже загружено в сессии — показываем сразу
     if (ai.loaded) {
@@ -2458,7 +2493,7 @@
     }
 
     // 2) лимит исчерпан
-    if (ai.remaining === 0) {
+    if (cost > 0 && ai.remaining === 0) {
       slot.innerHTML = `
         <div class="chart-ai-card is-locked">
           <div class="chart-ai-head">
@@ -2484,7 +2519,7 @@
           </div>
         </div>
         <div class="chart-ai-foot">
-          <button type="button" class="chart-ai-cta" data-action="load">Получить разбор</button>
+          <button type="button" class="chart-ai-cta" data-action="load">${cost ? `Получить разбор за ${cost} маны` : 'Открыть разбор бесплатно'}</button>
         </div>
       </div>`;
     const btn = slot.querySelector('[data-action="load"]');
@@ -2506,6 +2541,10 @@
   }
 
   async function loadChartAi() {
+    const chart = state.backendChart.chart;
+    const ai = state.chartAi;
+    if (!chart || ai.pending || !Number.isSafeInteger(chart.cost) || chart.cost < 0) return;
+    if (chart.cost && !window.confirm(`Списать ${chart.cost} маны за полный разбор этой карты?`)) return;
     const slot = $('#chartAiSlot');
     if (!slot) return;
     // блокируем кнопку — нет двойных кликов
@@ -2534,8 +2573,15 @@
     const readingId = `chart-ai-${crypto.randomUUID()}`;
     trackUi('reading.started', { feature: 'chart_ai', paid: true }, `reading-start:${readingId}`);
     try {
-      const res = await GadalkaApi.paidFetch('/api/chart/interpret?initData=' + encodeURIComponent(initData), { method: 'POST' });
+      ai.pending = true;
+      const res = await GadalkaApi.paidFetch('/api/chart/interpret?initData=' + encodeURIComponent(initData), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chartId: chart.id, cost: chart.cost }),
+      });
       const data = await res.json().catch(() => ({ ok: false, error: 'bad_response' }));
+      ai.pending = false;
+      if (ai !== state.chartAi) return;
+      if (data.ok && data.chart_id !== chart.id) throw new Error('Карта изменилась');
       if (!res.ok || !data.ok) {
         trackUi('reading.failed', {
           feature: 'chart_ai',
@@ -2572,6 +2618,8 @@
       state.chartAi.cached = !!data.cached;
       renderChartAiButton();
     } catch (e) {
+      ai.pending = false;
+      if (ai !== state.chartAi) return;
       trackUi('reading.failed', {
         feature: 'chart_ai', reason: 'network_error', paid: true,
       }, `reading-failed:${readingId}`);
@@ -2589,7 +2637,7 @@
           <span class="chart-ai-orb">⚠️</span>
           <div>
             <div class="chart-ai-title">Глубинный разбор карты</div>
-            <div class="chart-ai-sub">${state.chartAi.error}</div>
+            <div class="chart-ai-sub">${escapeHtml(state.chartAi.error)}</div>
           </div>
         </div>
         <div class="chart-ai-foot">
@@ -2911,12 +2959,16 @@
 
   // -- Tarot refresh + share --------------------------------
   function refreshTarot() {
-    haptic('medium');
-    const tgId = state.user.id || 1;
-    const date = DATA.todayKey();
-    TarotDaily.bumpSalt(tgId, date);
-    renderTarot();
-    flashToast('Новая карта вытянута');
+    syncDailyCard();
+    if (!state.dailyOpened || $('#extraCard').open) return;
+    haptic('light');
+    const index = (state.dailyCard.index + 1 + Math.floor(Math.random() * (DATA.cardsCount - 1))) % DATA.cardsCount;
+    const extra = DATA.CARDS[index];
+    $('#extraImg').src = DATA.imageFor(extra);
+    $('#extraName').textContent = extra.name;
+    $('#extraHint').textContent = extra.advice || extra.mood;
+    $('#extraCard').showModal();
+    tg?.BackButton?.show();
   }
   function roundRectPath(ctx, x, y, w, h, r) {
     const rr = Math.min(r, w / 2, h / 2);
@@ -3071,7 +3123,7 @@
   }
 
   async function shareTarot() {
-    const c = TarotDaily.calc(state.user.id || 1, DATA.todayKey());
+    const c = state.dailyCard;
     const text = TarotDaily.formatShare(c);
     const btn = $('#btnShareTarot');
     const oldText = btn ? btn.textContent : '';
@@ -3229,6 +3281,7 @@
         body: JSON.stringify({ name: c.name, reversed: !!c.reversed, date: today })
       });
       const data = await res.json().catch(() => ({}));
+      if (state.dailyCard !== c) return;
       if (!res.ok || !data.ok) {
         if (res.status === 429 || res.status === 402 || data.error === 'rate_limited' || data.error === 'insufficient_mana') {
           updateFeatureBalance('daily_card_interpret', data);
@@ -3504,7 +3557,7 @@
         }
       }
 
-      if (localStorage.getItem('onb_seen') !== '1') {
+      if (!['ask', 'love', 'daily', 'dream', 'mychart'].includes(state.user.startParam) && localStorage.getItem('onb_seen') !== '1') {
         overlay.hidden = false;
         document.body.classList.add('onboarding-open');
         if (appRoot) appRoot.inert = true;
@@ -3535,6 +3588,7 @@
           if (action === 'ask') return openHomeAskFlow();
           if (action === 'dream') return openDreamPanel();
           openDailyCardDeepDive();
+          if (action === 'daily' && !state.dailyOpened) $('#heroTarotCard')?.click();
         });
       }
       $bind('.onb-skip', () => finish('home'));
@@ -3557,6 +3611,7 @@
     $bind('#btnProfileStartBot', openProfileStartBot);
 
     const resyncProfile = async () => {
+      void loadBackendChart();
       if (!state.profileSync.userNotStartedBot) return;
       await loadProfileFromBackend();
       renderProfile();
@@ -3574,7 +3629,15 @@
     $bind('#dailyClose', goBack);
     $bind('#askClose', goBack);
     $bind('#todayCardBtn',    openDailyCardDeepDive);
-    $bind('#dailyCardTeaser', openDailyCardDeepDive);
+    $bind('#dailyExtra', refreshTarot);
+    $bind('#dailyCardTeaserImg', openDailyCardDeepDive);
+    $('#extraCard').onclose = () => { if (currentRoute === 'home') tg?.BackButton?.hide(); };
+    window.addEventListener('focus', syncDailyCard);
+    setInterval(() => {
+      if (!document.hidden && state.dailyDate !== DATA.todayKey()) syncDailyCard();
+    }, 30000);
+    window.addEventListener('pageshow', syncDailyCard);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncDailyCard(); });
     $bind('#livingDeckDraw',  openDailyCardFromDeck);
     $bind('#livingDeckAllCards', openGadaniePortal);
     $bind('#dailyCardDeepBtn', (e) => { e.stopPropagation(); openDailyCardDeepDive(); });
@@ -4404,17 +4467,28 @@
   function wireHeroFlip() {
     const card = $('#heroTarotCard');
     if (!card) return;
-    // Click-to-toggle flip
+    let lastTurn = -Infinity;
     const onToggle = (e) => {
       // Не флипаем по клику на кнопки внутри hero-card-actions
       if (e.target && e.target.closest && e.target.closest('button, a, input, select, textarea')) return;
+      const now = performance.now();
+      if (e.isTrusted && now - lastTurn < 360) return;
+      lastTurn = now;
+      if (e.isTrusted) haptic('light');
       const cur = card.dataset.state || 'back';
       const next = cur === 'back' ? 'flipped' : 'back';
-      card.dataset.state = next;
-      card.setAttribute('aria-label', next === 'flipped' ? 'Нажми, чтобы закрыть карту' : 'Нажми, чтобы открыть карту');
-      $('#heroCard')?.setAttribute('data-revealed', next === 'flipped' ? 'true' : 'false');
-      renderDailyCardTeaser(state.dailyCard, next === 'flipped');
+      card.classList.toggle('turning', next === 'flipped');
+      setDailyFace(next === 'flipped');
+      if (next === 'flipped' && !state.dailyOpened) {
+        state.dailyOpened = true;
+        todayJournalEntry();
+        renderDailyJournal();
+        renderDailyCardTeaser();
+      }
     };
+    card.addEventListener('animationend', e => {
+      if (e.animationName === 'daily-turn') card.classList.remove('turning');
+    });
     card.addEventListener('click', onToggle);
     // Клавиатура (Enter/Space) — у карты tabindex=0
     card.addEventListener('keydown', (e) => {

@@ -11,6 +11,10 @@ async function expectFirstScreenTap(locator) {
 
 test.describe('release smoke: home, onboarding and relocated surfaces', () => {
   test.beforeEach(async ({ page }) => {
+    if (test.info().title.startsWith('readings,')) {
+      await page.route('**/js/vendor/telegram-web-app.js*', r => r.fulfill({ contentType:'application/javascript', body:`window.Telegram={WebApp:{initData:'mock-auth',initDataUnsafe:{user:{id:123}},ready(){},expand(){},setHeaderColor(){},setBackgroundColor(){},onEvent(){},BackButton:{onClick(){},show(){},hide(){}}}};` }));
+      await page.route('**/api/**', r => r.request().url().includes('/chart/latest') ? r.fulfill({status:404,json:{error:'no_chart'}}) : r.fulfill({json:{ok:true,items:[],balance:0}}));
+    }
     await page.goto('/');
   });
 
@@ -23,18 +27,15 @@ test.describe('release smoke: home, onboarding and relocated surfaces', () => {
     await page.locator('.onb-action').click();
     await expect(page.locator('#heroCard')).toBeVisible();
     const dailyCard = page.locator('#heroTarotCard');
-    await expect(dailyCard).toHaveAttribute('data-state', 'back');
-    await expect(page.locator('#heroCard')).toHaveAttribute('data-revealed', 'false');
-    await expect(page.locator('.hero-card-eyebrow')).toHaveText('Бесплатная карта дня');
-    await dailyCard.click();
+    // The onboarding CTA opens the card directly.
     await expect(dailyCard).toHaveAttribute('data-state', 'flipped');
     await expect(page.locator('#heroCard')).toHaveAttribute('data-revealed', 'true');
     await expect(page.locator('#btnReadingToggle')).toContainText('бесплатно');
     await expectFirstScreenTap(page.locator('#btnReadingToggle'));
     await page.locator('#btnReadingToggle').click();
     await expect(page.locator('#btnReadingToggle')).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('.hero-ai-offer')).toContainText('смысл карты в контексте дня, конкретный совет и возможная ловушка');
-    await expect(page.locator('#btnHeroAi')).toContainText('Углубить толкование · 7 маны');
+    await expect(page.locator('.hero-ai-offer')).toContainText('Что учесть сегодня, какой ошибки избежать и с чего начать');
+    await expect(page.locator('#btnHeroAi')).toContainText('Получить совет · 7 маны');
     await page.locator('#btnHeroAi').click();
     await expect(page.locator('#heroAiReading')).toContainText('Разбор доступен внутри Telegram');
     await expect(page.locator('#heroAiReading')).toContainText('Открыть бота');
@@ -64,7 +65,8 @@ test.describe('release smoke: home, onboarding and relocated surfaces', () => {
     await expect(page.locator('#onboarding')).toBeHidden();
     await page.locator('#homeAskBtn').click();
     await expect(page.locator('#homeAskFlow')).toBeVisible();
-    await expect(page.locator('#homeAskPrice')).toContainText('7 маны');
+    await expect(page.locator('#homeAskPrice')).toContainText('Бесплатно');
+    await expect(page.locator('#homeAskMeter')).toContainText('7 маны');
     await page.locator('#homeAskInput').fill('Стоит ли сделать первый шаг?');
     await expect(page.locator('#homeAskSubmit')).toBeEnabled();
   });

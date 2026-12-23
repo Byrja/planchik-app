@@ -1,0 +1,58 @@
+import { test, expect } from '@playwright/test';
+
+test('daily: return, reopen, extra draw and local midnight', async ({page, context}, info) => {
+  let user = 122;
+  const paid = [];
+  await context.route('**/*', r => {
+    const u = new URL(r.request().url());
+    if (/interpret|invoice|purchase/.test(u.pathname)) paid.push(u.pathname);
+    if (u.hostname !== '127.0.0.1') return r.abort();
+    if (u.pathname.endsWith('/telegram-web-app.js')) return r.fulfill({ contentType:'application/javascript', body:`window.Telegram={WebApp:{initData:'mock-auth',initDataUnsafe:{user:{id:${user}}},ready(){},expand(){},setHeaderColor(){},setBackgroundColor(){},onEvent(){},BackButton:{onClick(fn){window.back=fn},show(){},hide(){}},HapticFeedback:{impactOccurred(){},notificationOccurred(){},selectionChanged(){}}}};` });
+    if (u.pathname.startsWith('/api/')) return r.fulfill({json:{ok:true,items:[],balance:0,mana:0}});
+    return r.continue();
+  });
+  await context.addInitScript(() => localStorage.setItem('onb_seen','1'));
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 12));
+  await page.goto('/');
+  const el = id => page.locator('#' + id);
+  await el('livingDeckDraw').click();
+  await expect(el('heroTarotCard')).toHaveAttribute('data-state','flipped');
+  const name = await el('heroName').textContent();
+  expect(name).toBe('Рыцарь Жезлов');
+  const src = await el('heroImg').evaluate(img => img.src);
+  await page.evaluate(() => window.back());
+  const check = async () => {
+    await expect(el('dailyCardTeaserTitle')).toHaveText(name, {timeout:2000});
+    await expect(el('dailyCardTeaser')).toHaveAttribute('data-index','33');
+    await expect(el('dailyCardTeaserImg')).toBeVisible();
+    await expect.poll(() => el('dailyCardTeaserImg').evaluate(img => img.naturalWidth && img.currentSrc)).toBe(src);
+  };
+  await check();
+  await page.locator('[data-tab=profile]').click();
+  await page.locator('[data-tab=home]').click();
+  await check();
+  await page.reload();
+  await check();
+  await page.screenshot({path:info.outputPath('return.png')});
+  await el('dailyExtra').click();
+  await expect(el('extraName')).not.toHaveText(name);
+  await page.evaluate(() => window.back());
+  await check();
+  await el('dailyCardDeepBtn').click();
+  await expect(el('heroName')).toHaveText(name);
+  await expect(el('heroTarotCard')).toHaveAttribute('data-state','flipped');
+  user++;
+  await page.reload();
+  await expect(el('livingDeckDraw')).toBeVisible();
+  user--;
+  await page.reload();
+  await check();
+  await page.clock.setFixedTime(new Date(2026, 11, 23, 12));
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(el('livingDeckDraw')).toBeVisible();
+  await el('livingDeckDraw').click();
+  await page.locator('#dailyJournalDisclosure > summary').click();
+  await el('dailyJournalHistoryBtn').click();
+  await expect(el('dailyJournalHistory')).toContainText(name);
+  expect(paid).toEqual([]);
+});

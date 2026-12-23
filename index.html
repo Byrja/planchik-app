@@ -10,7 +10,7 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- PWA -->
-  <link rel="manifest" href="manifest.json?v=3.243.5">
+  <link rel="manifest" href="manifest.json?v=3.244.6">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,16 +35,17 @@
   <title>Гадалка</title>
 
   <!-- Telegram WebApp SDK -->
-  <script defer src="js/vendor/telegram-web-app.js?v=3.243.5"></script>
+  <script defer src="js/vendor/telegram-web-app.js?v=3.244.6"></script>
 
-  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.243.5">
+  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.244.6">
 
-  <link rel="stylesheet" href="css/styles.css?v=3.243.5">
-  <link rel="stylesheet" href="css/editorial-polish.css?v=3.243.5">
+  <link rel="stylesheet" href="css/styles.css?v=3.244.6">
+  <link rel="stylesheet" href="css/editorial-polish.css?v=3.244.6">
 
-  <link rel="stylesheet" href="css/modern-refresh.css?v=3.243.5" data-modern-refresh>
-  <link rel="stylesheet" href="css/living-deck.css?v=3.243.5" data-living-deck>
-  <link rel="stylesheet" href="css/ritual-entry.css?v=3.243.5">
+  <link rel="stylesheet" href="css/modern-refresh.css?v=3.244.6" data-modern-refresh>
+  <link rel="stylesheet" href="css/living-deck.css?v=3.244.6" data-living-deck>
+  <link rel="stylesheet" href="css/ritual-entry.css?v=3.244.6">
+  <link rel="stylesheet" href="css/card-art.css?v=3.244.6">
 
   <link rel="icon" type="image/svg+xml" href="img/icon-192.svg">
   <link rel="shortcut icon" href="img/icon-192.svg">
@@ -57,7 +58,7 @@
 
   <!-- ─── Onboarding: one clear promise, one clear action ─ -->
   <div id="onboarding" class="onboarding" hidden aria-modal="true" role="dialog" aria-labelledby="onbTitle">
-    <button class="onb-skip" type="button" aria-label="Пропустить знакомство">Уже была здесь</button>
+    <button class="onb-skip" type="button" aria-label="Пропустить знакомство">Пропустить</button>
     <div class="onb-step" data-step="1">
       <div class="onb-illust" aria-hidden="true">
         <svg viewBox="0 0 220 300" role="presentation">
@@ -107,15 +108,30 @@
       </div>
     </header>
 
-    <section class="living-deck-hero" aria-labelledby="livingDeckTitle">
+    <section class="living-deck-hero" id="dailyCardTeaser" hidden aria-labelledby="dailyCardTeaserTitle">
+      <p class="living-deck-kicker">Карта дня</p>
+      <img id="dailyCardTeaserImg" width="116" alt="">
+      <h2 class="living-deck-title" id="dailyCardTeaserTitle"></h2>
+      <p class="living-deck-text" id="dailyCardTeaserMeaning"></p>
+      <button class="btn btn-primary" id="dailyExtra">Тянуть ещё</button>
+      <button class="living-deck-link" id="dailyCardDeepBtn">Подробнее о карте</button>
+    </section>
+    <dialog id="extraCard" aria-labelledby="extraName">
+      <p class="living-deck-kicker">Дополнительная карта</p>
+      <div class="extra-turn"><img id="extraImg" width="116" alt=""></div>
+      <h2 id="extraName"></h2>
+      <p id="extraHint"></p>
+      <form method="dialog"><button class="btn btn-ghost">Назад</button></form>
+    </dialog>
+    <section class="living-deck-hero" id="dailyDeck" aria-labelledby="livingDeckTitle">
       <div class="living-deck-copy">
         <p class="living-deck-kicker">Карта дня</p>
         <h2 class="living-deck-title" id="livingDeckTitle">Один знак на сегодня</h2>
         <p class="living-deck-text">Карта уже выбрана. Остановись на одном вопросе и открой её одним касанием.</p>
       </div>
-      <button type="button" class="living-deck-stage" id="livingDeckDraw" aria-label="Открыть карту дня">
+      <button type="button" class="living-deck-stage" id="livingDeckDraw" aria-label="Вытянуть карту дня">
         <span class="living-deck-card" aria-hidden="true"></span>
-        <span class="living-deck-cue">Открыть карту</span>
+        <span class="living-deck-cue">Вытянуть карту</span>
       </button>
       <div class="living-deck-links">
         <button type="button" class="living-deck-link" id="livingDeckAllCards">Выбрать другой расклад</button>
@@ -146,16 +162,6 @@
       </div>
     </section>
 
-    <section class="daily-card-teaser" id="dailyCardTeaser" aria-labelledby="dailyCardTeaserTitle">
-      <div class="daily-card-teaser-art" aria-hidden="true">
-        <span>✦</span>
-      </div>
-      <div class="daily-card-teaser-copy">
-        <h2 id="dailyCardTeaserTitle">Карта дня</h2>
-        <button type="button" class="daily-card-teaser-btn" id="dailyCardDeepBtn">Открыть карту</button>
-      </div>
-    </section>
-
     <section class="home-primary" aria-label="Главные действия">
       <button type="button" class="home-primary-btn home-primary-main" id="homeAskBtn">
       <span class="home-action-icon" aria-hidden="true"><img src="img/nav-art/ask.webp" width="44" height="44" alt=""></span><strong>Задать вопрос</strong><small>Расклад подберётся под твою ситуацию</small>
@@ -172,24 +178,25 @@
       <div class="home-ask-flow-head">
         <div>
           <p class="home-ask-kicker">быстрый расклад</p>
-          <h2 id="homeAskFlowTitle">Спроси здесь — ответ появится сразу</h2>
+          <h2 id="homeAskFlowTitle">Что тебя волнует?</h2>
         </div>
-        <span class="home-ask-price" id="homeAskPrice">7 маны</span>
+        <span class="home-ask-price" id="homeAskPrice">Бесплатно</span>
       </div>
-      <textarea id="homeAskInput" class="home-ask-input" maxlength="220" rows="3" placeholder="Например: стоит ли писать первой? куда двинутся деньги? какой вариант выбрать?"></textarea>
+      <textarea id="homeAskInput" class="home-ask-input" maxlength="220" rows="3" placeholder="Стоит ли написать первой?"></textarea>
       <div class="home-ask-chips" aria-label="Быстрые темы">
         <button type="button" data-home-ask-chip="love" data-question="Что сейчас происходит в любви и какой шаг мне сделать?">❤️ любовь</button>
         <button type="button" data-home-ask-chip="money" data-question="Что с деньгами в ближайший месяц и где мой шанс?">💰 деньги</button>
         <button type="button" data-home-ask-chip="choice" data-question="Какой вариант выбрать и что я не вижу?">⚖ выбор</button>
       </div>
+      <strong>Какой расклад сделать?</strong>
       <div class="home-ask-spreads" role="radiogroup" aria-label="Выбор расклада">
         <button type="button" class="is-active" data-home-spread="three">⫶ 3 карты</button>
         <button type="button" data-home-spread="yesno">⨯ Да/нет</button>
-        <button type="button" data-home-spread="choice">⚖ Выбор</button>
+        <button type="button" data-home-spread="choice">⚖ Два пути</button>
       </div>
-      <div class="home-ask-meter" id="homeAskMeter">Цена: 7 маны · баланс загружается…</div>
+      <div class="home-ask-meter" id="homeAskMeter">Разбор с ИИ по желанию · 7 маны</div>
       <div class="home-ask-actions">
-        <button type="button" class="btn btn-gold" id="homeAskSubmit">Получить ответ ✦</button>
+        <button type="button" class="btn btn-gold" id="homeAskSubmit">Сделать расклад бесплатно</button>
         <button type="button" class="btn btn-ghost" id="homeAskOpenCards">Открыть все карты</button>
       </div>
     </section>
@@ -420,7 +427,7 @@
       <p class="hero-card-meaning" id="heroMeaning">Загляни в свою сегодняшнюю карту…</p>
       <p class="hero-card-text" id="heroText">—</p>
       <div class="hero-ai-reading" id="heroAiReading" hidden></div>
-      <p class="hero-ai-offer">Углублённый разбор: смысл карты в контексте дня, конкретный совет и возможная ловушка. Сохраним в истории.</p>
+      <p class="hero-ai-offer">Что учесть сегодня, какой ошибки избежать и с чего начать. Сохраним совет в истории.</p>
       <div class="hero-card-actions">
         <button type="button" class="btn btn-ghost hero-ai-btn" id="btnHeroAi">
           <span class="hero-ai-btn-icon" aria-hidden="true">✨</span>
@@ -827,13 +834,13 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="js/tarot-minor-meanings.js?v=3.243.5"></script>
-  <script defer src="js/data.js?v=3.243.5"></script>
-  <script defer src="js/tarot.js?v=3.243.5"></script>
-  <script defer src="js/biorhythm.js?v=3.243.5"></script>
-  <script defer src="js/chart.js?v=3.243.5"></script>
-  <script defer src="js/api-auth.js?v=3.243.5"></script>
-  <script defer src="js/app.js?v=3.243.5"></script>
+  <script defer src="js/tarot-minor-meanings.js?v=3.244.6"></script>
+  <script defer src="js/data.js?v=3.244.6"></script>
+  <script defer src="js/tarot.js?v=3.244.6"></script>
+  <script defer src="js/biorhythm.js?v=3.244.6"></script>
+  <script defer src="js/chart.js?v=3.244.6"></script>
+  <script defer src="js/api-auth.js?v=3.244.6"></script>
+  <script defer src="js/app.js?v=3.244.6"></script>
 
   <!-- BOTTOM TAB BAR — sticky навигация как в нативном приложении -->
   <nav class="bottom-tabs" id="bottomTabs" aria-label="Основная навигация">

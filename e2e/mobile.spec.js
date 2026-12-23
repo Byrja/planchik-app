@@ -20,7 +20,8 @@ test('home fits Telegram mobile viewport without horizontal clipping', async ({ 
 test('guest question flow remains usable on mobile', async ({ page }) => {
   await page.locator('#homeAskBtn').click();
   await expect(page.locator('#homeAskFlow')).toBeVisible();
-  await expect(page.locator('#homeAskPrice')).toContainText('7 маны');
+  await expect(page.locator('#homeAskPrice')).toContainText('Бесплатно');
+    await expect(page.locator('#homeAskMeter')).toContainText('7 маны');
   await page.locator('#homeAskInput').fill('Стоит ли сделать первый шаг?');
   await expect(page.locator('#homeAskSubmit')).toBeEnabled();
   const clipped = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);

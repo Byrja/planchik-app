@@ -169,6 +169,14 @@ body.onboarding-open { overflow: hidden; }
   border-radius: 50%;
 }
 .living-deck-copy { position: relative; z-index: 3; max-width: 350px; }
+#dailyDeck[hidden], #dailyCardTeaser[hidden] { display: none !important; }
+#dailyCardTeaser > * { position: relative; z-index: 3; }
+#dailyCardTeaserImg, #extraImg { display: block; margin: 10px auto 16px; border-radius: 7px; }
+#dailyCardTeaser .living-deck-text { margin: 10px auto 16px; }
+#dailyExtra { display: block; width: 100%; margin-bottom: 6px; }
+#extraCard { margin: auto; width: min(90vw, 350px); padding: 22px; background: var(--bg, #19151f); color: var(--deck-cream); border: 1px solid var(--gold-2); border-radius: 20px; text-align: center; }
+#extraCard::backdrop { background: #090610cc; }
+#extraHint { margin: 12px 0; }
 .living-deck-kicker { margin: 0 0 8px; color: var(--gold-2); font-size: 9px; font-weight: 700; }
 .living-deck-title { margin: 0; color: var(--deck-cream); font-size: clamp(30px, 8.5vw, 42px); line-height: .96; }
 .living-deck-text { max-width: 310px; margin: 10px 0 0; color: var(--ink-dim); font-size: 13px; line-height: 1.48; }

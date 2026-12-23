@@ -1263,7 +1263,19 @@ ${reading.detail}
           if (img) {
             img.alt = '';
             img.className = `arc-mini-card-img${reversed}`;
-            face.append(img);
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'btn card-art-retry';
+            retry.textContent = 'Загрузить картинку';
+            retry.hidden = true;
+            img.onerror = () => { img.hidden = true; retry.hidden = false; };
+            retry.onclick = () => {
+              retry.hidden = true;
+              img.hidden = false;
+              img.src = cardImage(c);
+            };
+            face.append(img, retry);
+            if (img.complete && !img.naturalWidth) img.onerror();
           } else {
             face.innerHTML = `<div class="arc-mini-card-glyph${reversed}" aria-hidden="true">${escapeHtml(c.symbol || '✦')}</div>`;
           }

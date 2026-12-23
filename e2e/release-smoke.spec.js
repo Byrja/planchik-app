@@ -22,7 +22,7 @@ test.describe('release smoke: home, onboarding and relocated surfaces', () => {
     await page.route('**/api/arc/card-interpret', async (route) => {
       await route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'no_initData' }) });
     });
-    await expect(page.locator('.onb-action')).toHaveText('Открыть бесплатную карту');
+    await expect(page.locator('.onb-action')).toHaveText('✨ Вытянуть карту бесплатно');
     await expect(page.locator('.onb-note')).toContainText('только если захочешь');
     await page.locator('.onb-action').click();
     await expect(page.locator('#heroCard')).toBeVisible();

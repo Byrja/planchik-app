@@ -1,3 +1,6 @@
+.card-art-retry[hidden], .arc-reveal-face img[hidden] { display: none !important; }
+#arcStage .card-art-retry { position: absolute; inset: 0; width: 100%; min-width: 0; padding: 3px; white-space: normal; overflow-wrap: anywhere; font-size: 12px; }
+#heroCard[data-revealed="false"] .card-art-retry { display: none; }
 /* Illustrated backs: keep the full gold frame visible. */
 #onboarding .onb-illust, #livingDeckDraw .living-deck-card,
 body .arc-reveal-grid .arc-reveal-btn, body .arc-card-face.arc-card-back {

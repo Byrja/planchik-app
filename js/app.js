@@ -555,9 +555,13 @@
 
   // Подтягивает профиль из бэкенда (заполненный в боте) и мержит с localStorage.
   // Бэкенд-профиль приоритетнее: если в боте заполнена дата рождения — она выигрывает.
+  let pendingProfiles = 0;
   async function loadProfileFromBackend() {
     const initData = getInitData();
     if (!initData) return;
+    pendingProfiles++;
+    if (!$('#panelProfile').hidden) renderProfile();
+    renderHomeProfileState();
     try {
       const res = await GadalkaApi.fetch('/api/profile?initData=' + encodeURIComponent(initData));
       const data = await res.json().catch(() => ({ ok: false }));
@@ -587,6 +591,10 @@
       setProfile(merged);
     } catch (e) {
       // молча — нет сети или бэкенд не ответил, работаем с localStorage
+    } finally {
+      pendingProfiles--;
+      if (!$('#panelProfile').hidden) renderProfile();
+      renderHomeProfileState();
     }
   }
 
@@ -897,7 +905,7 @@
     if (imgEl) {
       // Реальная JPG Rider-Waite-Smith вместо unicode-глифа
       imgEl.loading = 'eager';
-      imgEl.src = DATA.imageFor(c);
+      loadCardArt(imgEl, DATA.imageFor(c), $('#heroTarotCard').parentElement);
       imgEl.alt = c.name || 'Карта таро';
     }
     if (nameEl) nameEl.textContent = c.name || '';
@@ -1689,6 +1697,26 @@
     renderHomeProfileState();
   }
 
+  // Retry only artwork, never the draw or interpretation.
+  function loadCardArt(img, src, host) {
+    let retry = host.querySelector('.card-art-retry');
+    if (retry) retry.hidden = true;
+    img.style.visibility = '';
+    img.onerror = () => {
+      img.style.visibility = 'hidden';
+      if (!retry) {
+        retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn card-art-retry';
+        retry.textContent = 'Загрузить картинку ещё раз';
+        host.append(retry);
+      }
+      retry.hidden = false;
+      retry.onclick = () => loadCardArt(img, src, host);
+    };
+    img.src = src;
+  }
+
   function renderHomeProfileState() {
     const card = $('#homeProfileState');
     if (!card) return;
@@ -1706,7 +1734,7 @@
     card.classList.toggle('has-chart', !!chart);
     const { loaded, loading, error } = state.backendChart;
     if (primary) primary.hidden = false;
-    if (!chart && (!loaded || loading || error)) {
+    if (!chart && (!loaded || loading || error || (!hasProfile && pendingProfiles))) {
       if (kicker) kicker.textContent = 'Натальная карта';
       if (title) title.textContent = error || 'Загружаю карту…';
       if (text) text.textContent = '';
@@ -1742,7 +1770,7 @@
 
       if (badges) { badges.hidden = true; badges.innerHTML = ''; }
       if (primary) { primary.textContent = 'Создать карту'; primary.onclick = openChartPanel; }
-      if (secondary) { secondary.hidden = false; secondary.textContent = 'Профиль'; secondary.onclick = openProfilePanel; }
+      if (secondary) { secondary.hidden = false; secondary.textContent = 'Изменить профиль'; secondary.onclick = openProfilePanel; }
       return;
     }
 
@@ -1775,22 +1803,16 @@
       { label: 'Место',         val: p && p.birthPlace ? p.birthPlace : null, key: 'birthPlace', kind: 'text', placeholder: 'Город, страна' }
     ];
     if (profileEditing) {
-      const cur = (key) => {
-        if (key === 'birthDate') {
-          if (p && p.birthYear) {
-            return `${p.birthYear}-${String(p.birthMonth).padStart(2,'0')}-${String(p.birthDay).padStart(2,'0')}`;
-          }
-          return '';
-        }
-        return p && p[key] ? String(p[key]) : '';
-      };
+      const date = p && p.birthYear
+        ? `${p.birthYear}-${String(p.birthMonth).padStart(2,'0')}-${String(p.birthDay).padStart(2,'0')}`
+        : '';
       const inputHtml = (f) => {
         const type = f.kind === 'date' ? 'date' : (f.kind === 'time' ? 'time' : 'text');
         const ph = f.placeholder ? ` placeholder="${escapeHtml(f.placeholder)}"` : '';
         const hint = f.hint ? `<div class="profile-field-hint">${escapeHtml(f.hint)}</div>` : '';
         return `<div class="profile-field${f.hint ? ' has-hint' : ''}">
           <label>${f.label}</label>
-          <input type="${type}" data-key="${f.key}" value="${escapeHtml(cur(f.key))}"${ph}>
+          <input type="${type}" data-key="${f.key}" value="${escapeHtml(f.kind === 'date' ? date : f.val || '')}"${ph}>
           ${hint}
         </div>`;
       };
@@ -1843,7 +1865,10 @@
     }
 
     const editBtn = $('#btnProfileEdit');
-    if (editBtn) editBtn.textContent = profileEditing ? 'Отмена' : (p && p.birthYear ? 'Изменить' : 'Заполнить');
+    if (editBtn) {
+      editBtn.disabled = !profileEditing && pendingProfiles > 0;
+      editBtn.textContent = editBtn.disabled ? 'Загрузка…' : profileEditing ? 'Отмена' : p && p.birthYear ? 'Изменить' : 'Заполнить';
+    }
     const saveBtn = $('#btnProfileSave');
     if (saveBtn) saveBtn.hidden = !profileEditing;
   }
@@ -3031,7 +3056,7 @@
     haptic('light');
     const index = (state.dailyCard.index + 1 + Math.floor(Math.random() * (DATA.cardsCount - 1))) % DATA.cardsCount;
     const extra = DATA.CARDS[index];
-    $('#extraImg').src = DATA.imageFor(extra);
+    loadCardArt($('#extraImg'), DATA.imageFor(extra), $('#extraCard'));
     $('#extraName').textContent = extra.name;
     $('#extraHint').textContent = extra.advice || extra.mood;
     $('#extraCard').showModal();

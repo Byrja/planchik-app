@@ -1,0 +1,67 @@
+import { test, expect } from '@playwright/test';
+
+test('intro, delayed profile, back during flip and image retry', async ({page, context}, info) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let fail = true;
+  let user = 122;
+  const paid = [];
+  await context.route('**/*', r => {
+    const u = new URL(r.request().url());
+    if (/interpret|invoice|purchase/.test(u.pathname)) paid.push(u.pathname);
+    if (u.hostname !== '127.0.0.1') return r.abort();
+    if (u.pathname.endsWith('/telegram-web-app.js')) return r.fulfill({ contentType:'application/javascript', body:`window.Telegram={WebApp:{initData:'mock-auth',initDataUnsafe:{user:{id:${user}}},ready(){},expand(){},setHeaderColor(){},setBackgroundColor(){},onEvent(){},BackButton:{onClick(fn){window.back=fn},show(){},hide(){}},HapticFeedback:{impactOccurred(){},notificationOccurred(){},selectionChanged(){}}}};` });
+    if (u.pathname === '/api/profile') return gate.then(() => r.fulfill({ json:{ ok:true, profile:{name:'Анна',birthDate:'1999-02-20'} } }));
+    if (u.pathname.endsWith('/chart/latest')) return r.fulfill({status:404,json:{error:'no_chart'}});
+    if (fail && u.pathname.endsWith('.jpg')) return r.abort();
+    if (u.pathname.startsWith('/api/')) return r.fulfill({json:{ok:true,items:[],balance:0,mana:0}});
+    return r.continue();
+  });
+  await page.goto('/');
+  const el = s => page.locator(s);
+  await expect(el('#onbTitle')).toHaveText('Что готовит тебе сегодняшний день?');
+  await expect(el('.onb-action')).toBeInViewport({ratio:1});
+  await page.screenshot({path: info.outputPath('intro.png')});
+  await el('.onb-skip').tap();
+  await expect(el('#livingDeckDraw')).toBeVisible();
+  await expect(el('#homeProfileStatePrimary')).toBeHidden();
+  await el('[data-tab=profile]').tap();
+  const edit = el('#btnProfileEdit');
+  await expect(edit).toBeDisabled();
+  await expect(edit).toHaveText('Загрузка…');
+  release();
+  await expect(edit).toHaveText('Изменить');
+  await edit.tap();
+  await expect(el('[data-key=firstName]')).toHaveValue('Анна');
+  await edit.tap();
+  await page.evaluate(() => window.back());
+  await expect(el('#homeProfileStatePrimary')).toHaveText('Создать карту');
+  await expect(el('#homeProfileStateSecondary')).toHaveText('Изменить профиль');
+  const hero = el('#heroTarotCard');
+  await page.evaluate(() => {
+    document.addEventListener('animationstart', function backDuringTurn(event) {
+      if (event.animationName !== 'daily-turn') return;
+      document.removeEventListener('animationstart', backDuringTurn);
+      window.turnState = document.querySelector('#heroTarotCard').dataset.state;
+      window.back();
+    });
+  });
+  await el('#livingDeckDraw').tap();
+  await expect.poll(() => page.evaluate(() => window.turnState)).toBe('flipped');
+  const name = await el('#heroName').textContent();
+  await expect(el('#dailyCardTeaserTitle')).toHaveText(name);
+  await el('#dailyCardTeaserImg').tap();
+  const retry = el('#heroCard .card-art-retry');
+  await expect(retry).toBeVisible();
+  fail = false;
+  await retry.tap();
+  await expect.poll(() => el('#heroImg').evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
+  await expect(el('#heroName')).toHaveText(name);
+  await page.waitForTimeout(900);
+  await hero.dblclick();
+  await expect(hero).toHaveAttribute('data-state','back');
+  expect(errors).toEqual([]);
+  expect(paid).toEqual([]);
+});

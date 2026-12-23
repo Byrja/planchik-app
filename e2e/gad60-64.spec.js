@@ -105,8 +105,11 @@ test('GAD60 submits the home question into the selected Arc spread', async ({ pa
 test('GAD63 shares a concise Moon card through Telegram', async ({ page }) => {
   await page.locator('[data-tab="astro"]').click();
   await expect(page.locator('#btnShareMoon')).toBeVisible();
-  await expect(page.locator('#moonCardTitle')).toContainText('♋ Рак');
-  await expect(page.locator('#moonCardTitle')).toContainText('Растущая Луна');
+  await expect(page.locator('#moonCardTitle')).toHaveText('Лунный календарь');
+  await expect(page.locator('#moonCardMeta')).toBeVisible();
+  await expect(page.locator('#moonCardMeta')).toHaveText('7 лунный день · Рак');
+  await expect(page.locator('#moonCardPhase')).toBeVisible();
+  await expect(page.locator('#moonCardPhase')).toHaveText('Растущая Луна');
   await captureTelegramShare(page);
   await page.locator('#btnShareMoon').click();
 

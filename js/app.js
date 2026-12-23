@@ -1024,6 +1024,71 @@
   const DAILY_JOURNAL_KEY = `dailyJournal:v2:${state.user.id || 'guest'}`;
   const OUTCOME_LABELS = { hit: 'сбылось', partial: 'частично', miss: 'не про меня' };
 
+  function canRecoverJournal() {
+    const id = state.user.id;
+    return Number.isSafeInteger(id) && id > 0 && tg?.initDataUnsafe?.user?.id === id &&
+      typeof tg.initData === 'string' && !!tg.initData.trim() && !!navigator.locks?.request;
+  }
+
+  // v1 was shared and keyed only by day. Neither the card nor a cached
+  // profile identifies the author. Never enumerate or preview old entries.
+  function recoverJournalNote(date, note) {
+    if (!canRecoverJournal() || !note.trim() || note.length > 420 ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(date) || new Date(date).toISOString().slice(0, 10) !== date) return false;
+    const legacy = JSON.parse(localStorage.getItem('dailyJournal:v1'));
+    const entry = legacy?.[date];
+    if (!entry || entry.date !== date || entry.note !== note) return false;
+    const fields = ['date', 'note', 'card', 'mood', 'suit', 'kind', 'outcome', 'ts', 'checkin', 'checkinTs'];
+    if (Object.keys(entry).some(k => !fields.includes(k)) ||
+        ['card', 'mood', 'suit', 'kind'].some(k => k in entry && typeof entry[k] !== 'string') ||
+        ('outcome' in entry && !['hit', 'partial', 'miss'].includes(entry.outcome)) ||
+        ('checkin' in entry && !['claimed', 'already'].includes(entry.checkin)) ||
+        ['ts', 'checkinTs'].some(k => k in entry && !Number.isSafeInteger(entry[k]))) return false;
+
+    const data = JSON.parse(localStorage.getItem(DAILY_JOURNAL_KEY) ?? '{}');
+    if (!data || typeof data !== 'object' || Array.isArray(data) || date in data) return false;
+    const claim = `dailyJournal:v1:claimed:${date}`;
+    if (localStorage.getItem(claim) !== null) return false;
+    // Reserve before copying, under the origin-wide lock. A failed write
+    // must not consume the claim. Never import mana/check-in state.
+    const { checkin, checkinTs, ...item } = entry;
+    data[date] = item;
+    localStorage.setItem(claim, '1');
+    try {
+      localStorage.setItem(DAILY_JOURNAL_KEY, JSON.stringify(data));
+    } catch (error) {
+      localStorage.removeItem(claim);
+      throw error;
+    }
+    return true;
+  }
+
+  function bindJournalRecovery() {
+    const box = $('#journalRecovery');
+    if (!box || !canRecoverJournal()) return;
+    box.hidden = false;
+    const day = box.querySelector('input');
+    const text = box.querySelector('textarea');
+    const button = box.querySelector('button');
+    const status = box.querySelector('[role=status]');
+    button.onclick = async () => {
+      button.disabled = true;
+      status.textContent = '';
+      const date = day.value, note = text.value;
+      let ok = false;
+      try {
+        ok = await navigator.locks.request('dailyJournal:v1:recovery', () => recoverJournalNote(date, note));
+      } catch { /* Invalid storage or unavailable lock: disclose nothing. */ }
+      button.disabled = false;
+      status.textContent = ok ? 'Заметка восстановлена' : 'Не удалось восстановить заметку';
+      if (ok) {
+        day.value = text.value = '';
+        renderDailyJournalHistory(date);
+        $('#dailyJournalHistory').hidden = false;
+      }
+    };
+  }
+
   function loadDailyJournal() {
     try { return JSON.parse(localStorage.getItem(DAILY_JOURNAL_KEY) || '{}') || {}; } catch { return {}; }
   }
@@ -1181,20 +1246,20 @@
     return `Итог недели: ${checkins}/${total} отметок, серия ${streak}. ${accuracy}. Главная тема — ${suitLabel}.`;
   }
 
-  function renderDailyJournalHistory() {
+  function renderDailyJournalHistory(recoveredDate) {
     const host = $('#dailyJournalHistory');
     if (!host) return;
     const data = loadDailyJournal();
     const items = Object.values(data)
       .filter(x => x && x.date && (x.note || x.outcome || x.card))
       .sort((a, b) => String(b.date).localeCompare(String(a.date)))
-      .slice(0, 12);
+      .filter((entry, i) => i < 12 || entry.note || entry.date === recoveredDate);
     if (!items.length) {
       host.innerHTML = '<div class="daily-journal-empty">Пока нет сохранённых заметок. Сохраните сегодняшнюю — она появится здесь.</div>';
       return;
     }
     host.innerHTML = items.map((x) => {
-      const outcome = x.outcome ? `<span class="daily-journal-entry-outcome">${OUTCOME_LABELS[x.outcome] || x.outcome}</span>` : '<span class="daily-journal-entry-outcome is-muted">итог не отмечен</span>';
+      const outcome = x.outcome ? `<span class="daily-journal-entry-outcome">${escapeHtml(OUTCOME_LABELS[x.outcome] || x.outcome)}</span>` : '<span class="daily-journal-entry-outcome is-muted">итог не отмечен</span>';
       const note = x.note ? `<p>${escapeHtml(x.note)}</p>` : '<p class="is-muted">Без заметки</p>';
       return `<article class="daily-journal-entry">
         <div class="daily-journal-entry-head"><strong>${escapeHtml(x.date)}</strong>${outcome}</div>
@@ -2483,6 +2548,7 @@
               <div class="chart-ai-sub">${ai.cached ? 'сохранено' : 'новая расшифровка'} · осталось сегодня: ${ai.remaining}/${CHART_AI_LIMIT}</div>
             </div>
           </div>
+          ${ai.archiveWarning ? '<p>Архивный разбор может быть неполным. Повторной оплаты нет.</p>' : ''}
           <div class="chart-ai-body markdown">${mdLight(ai.interpretation)}</div>
           <div class="chart-ai-foot">
             <button type="button" class="chart-ai-toggle" data-action="toggle">свернуть</button>
@@ -2614,6 +2680,7 @@
       }, `reading-complete:${readingId}`);
       state.chartAi.loaded = true;
       state.chartAi.interpretation = data.interpretation;
+      state.chartAi.archiveWarning = data.archiveWarning === true;
       state.chartAi.remaining = typeof data.remaining === 'number' ? data.remaining : (state.aiBalance.chart_interpret?.remaining ?? CHART_AI_LIMIT);
       state.chartAi.cached = !!data.cached;
       renderChartAiButton();
@@ -3460,6 +3527,7 @@
     $$('#dailyJournal [data-daily-outcome]').forEach((btn) => {
       btn.onclick = (e) => { e.stopPropagation(); setDailyOutcome(btn.dataset.dailyOutcome); };
     });
+    bindJournalRecovery();
     const dailyNote = $('#dailyJournalNote');
     if (dailyNote) {
       let dailyNoteTimer = null;

@@ -10,7 +10,7 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- PWA -->
-  <link rel="manifest" href="manifest.json?v=3.244.6">
+  <link rel="manifest" href="manifest.json?v=3.245.6">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,17 +35,17 @@
   <title>Гадалка</title>
 
   <!-- Telegram WebApp SDK -->
-  <script defer src="js/vendor/telegram-web-app.js?v=3.244.6"></script>
+  <script defer src="js/vendor/telegram-web-app.js?v=3.245.6"></script>
 
-  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.244.6">
+  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.245.6">
 
-  <link rel="stylesheet" href="css/styles.css?v=3.244.6">
-  <link rel="stylesheet" href="css/editorial-polish.css?v=3.244.6">
+  <link rel="stylesheet" href="css/styles.css?v=3.245.6">
+  <link rel="stylesheet" href="css/editorial-polish.css?v=3.245.6">
 
-  <link rel="stylesheet" href="css/modern-refresh.css?v=3.244.6" data-modern-refresh>
-  <link rel="stylesheet" href="css/living-deck.css?v=3.244.6" data-living-deck>
-  <link rel="stylesheet" href="css/ritual-entry.css?v=3.244.6">
-  <link rel="stylesheet" href="css/card-art.css?v=3.244.6">
+  <link rel="stylesheet" href="css/modern-refresh.css?v=3.245.6" data-modern-refresh>
+  <link rel="stylesheet" href="css/living-deck.css?v=3.245.6" data-living-deck>
+  <link rel="stylesheet" href="css/ritual-entry.css?v=3.245.6">
+  <link rel="stylesheet" href="css/card-art.css?v=3.245.6">
 
   <link rel="icon" type="image/svg+xml" href="img/icon-192.svg">
   <link rel="shortcut icon" href="img/icon-192.svg">
@@ -480,6 +480,14 @@
         <div class="daily-journal-week" id="dailyJournalWeek">Недельная сводка появится после первых отметок.</div>
         <button type="button" class="btn btn-ghost" id="dailyJournalHistoryBtn">История заметок</button>
         <div class="daily-journal-history" id="dailyJournalHistory" hidden></div>
+        <details id="journalRecovery" hidden>
+          <summary>Восстановить старую заметку</summary>
+          <p class="daily-journal-hint">Укажите дату и точный текст. Только на этом устройстве, без замены записей.</p>
+          <input type="date" aria-label="Дата заметки" autocomplete="off">
+          <textarea class="daily-journal-note" rows="3" maxlength="420" aria-label="Точный текст заметки" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
+          <button type="button" class="btn btn-ghost">Восстановить</button>
+          <p role="status"></p>
+        </details>
       </section>
     </section>
 
@@ -834,13 +842,13 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="js/tarot-minor-meanings.js?v=3.244.6"></script>
-  <script defer src="js/data.js?v=3.244.6"></script>
-  <script defer src="js/tarot.js?v=3.244.6"></script>
-  <script defer src="js/biorhythm.js?v=3.244.6"></script>
-  <script defer src="js/chart.js?v=3.244.6"></script>
-  <script defer src="js/api-auth.js?v=3.244.6"></script>
-  <script defer src="js/app.js?v=3.244.6"></script>
+  <script defer src="js/tarot-minor-meanings.js?v=3.245.6"></script>
+  <script defer src="js/data.js?v=3.245.6"></script>
+  <script defer src="js/tarot.js?v=3.245.6"></script>
+  <script defer src="js/biorhythm.js?v=3.245.6"></script>
+  <script defer src="js/chart.js?v=3.245.6"></script>
+  <script defer src="js/api-auth.js?v=3.245.6"></script>
+  <script defer src="js/app.js?v=3.245.6"></script>
 
   <!-- BOTTOM TAB BAR — sticky навигация как в нативном приложении -->
   <nav class="bottom-tabs" id="bottomTabs" aria-label="Основная навигация">

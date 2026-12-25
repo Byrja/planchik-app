@@ -12,11 +12,39 @@
 #arcStage[data-deck="runes"] { --deck-table: url('../img/decks/runes/table.webp?v=7e31c502ecf6'); }
 #arcStage[data-deck="playing"] { --deck-table: url('../img/decks/playing/table.webp?v=03140196f0ef'); }
 #arcStage[data-deck] {
-  background: #100d18 var(--deck-table, radial-gradient(ellipse,#292039,#100d18)) center / 100% 100% no-repeat;
+  /* The table artwork is portrait (864×1296). Never stretch it into the
+     short pre-draw stage: cover crops the edges while preserving its shape. */
+  background: #100d18 var(--deck-table, radial-gradient(ellipse,#292039,#100d18)) center / cover no-repeat;
   border-radius: 16px;
   padding: clamp(32px, 12vw, 60px) 10px;
   box-sizing: border-box;
   min-height: clamp(260px, 111vw, 480px);
+}
+
+/* Before the draw there is no card to display, so make this a deliberate
+   preview tile instead of a thin, distorted strip. */
+#arcStage:has(.arc-deck-ready) {
+  width: 100%;
+  min-height: 220px !important;
+  aspect-ratio: 4 / 3;
+  padding: 24px 16px !important;
+  align-items: center;
+  background-size: cover;
+  background-position: center;
+}
+#arcStage:has(.arc-deck-ready) .arc-deck-ready {
+  width: min(100%, 260px);
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 241, 216, .24);
+  border-radius: 14px;
+  background: rgba(15, 9, 24, .58);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .24);
+}
+#arcStage:has(.arc-deck-ready) .arc-deck-hint {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  text-wrap: balance;
 }
 #arcStage[data-deck]::before { display: none; }
 #arcStage .arc-reveal-btn, #arcStage .arc-card-back, #arcStage .arc-turn-back {

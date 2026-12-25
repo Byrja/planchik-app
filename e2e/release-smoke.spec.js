@@ -23,7 +23,8 @@ test.describe('release smoke: home, onboarding and relocated surfaces', () => {
       await route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'no_initData' }) });
     });
     await expect(page.locator('.onb-action')).toHaveText('✨ Вытянуть карту бесплатно');
-    await expect(page.locator('.onb-note')).toContainText('только если захочешь');
+    await expect(page.locator('#onbTitle')).toHaveText('Что готовит тебе сегодняшний день?');
+    await expect(page.locator('#onboarding :is(.onb-kicker, .onb-note, .onb-text)')).toHaveCount(0);
     await page.locator('.onb-action').click();
     await expect(page.locator('#heroCard')).toBeVisible();
     const dailyCard = page.locator('#heroTarotCard');

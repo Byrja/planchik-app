@@ -10,7 +10,7 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- PWA -->
-  <link rel="manifest" href="manifest.json?v=3.245.7">
+  <link rel="manifest" href="manifest.json?v=3.245.8">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,17 +35,22 @@
   <title>Гадалка</title>
 
   <!-- Telegram WebApp SDK -->
-  <script defer src="js/vendor/telegram-web-app.js?v=3.245.7"></script>
+  <script defer src="js/vendor/telegram-web-app.js?v=3.245.8"></script>
 
-  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.245.7">
+  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.245.8">
 
-  <link rel="stylesheet" href="css/styles.css?v=3.245.7">
-  <link rel="stylesheet" href="css/editorial-polish.css?v=3.245.7">
+  <link rel="stylesheet" href="css/styles.css?v=3.245.8">
+  <link rel="stylesheet" href="css/editorial-polish.css?v=3.245.8">
 
-  <link rel="stylesheet" href="css/modern-refresh.css?v=3.245.7" data-modern-refresh>
-  <link rel="stylesheet" href="css/living-deck.css?v=3.245.7" data-living-deck>
-  <link rel="stylesheet" href="css/ritual-entry.css?v=3.245.7">
-  <link rel="stylesheet" href="css/card-art.css?v=3.245.7">
+  <link rel="stylesheet" href="css/modern-refresh.css?v=3.245.8" data-modern-refresh>
+  <link rel="stylesheet" href="css/living-deck.css?v=3.245.8" data-living-deck>
+  <link rel="stylesheet" href="css/ritual-entry.css?v=3.245.8">
+  <link rel="stylesheet" href="css/card-art.css?v=3.245.8">
+  <style>
+    #onboarding .onb-title { text-wrap: balance; line-height: 1.15; margin: 0 auto 18px; font-size: 30px; max-width: 290px; }
+    #onboarding .onb-skip { font: 500 14px/1.3 sans-serif; color: #e3cda9; min-height: 44px; }
+    #onboarding .onb-action { font-size: clamp(14px, 4.15vw, 16px); padding-inline: 6px; min-height: 52px; }
+  </style>
 
   <link rel="icon" type="image/svg+xml" href="img/icon-192.svg">
   <link rel="shortcut icon" href="img/icon-192.svg">
@@ -69,11 +74,8 @@
           <path d="M110 199v41M89 220h42M96 206l14-14 14 14" class="onb-sigil"/>
         </svg>
       </div>
-      <p class="onb-kicker">Гадалка</p>
       <h2 class="onb-title" id="onbTitle">Что готовит тебе сегодняшний день?</h2>
-      <p class="onb-text">Задумайся о том, что тебя волнует, и открой карту.</p>
       <button class="onb-action btn btn-gold" type="button" data-onb-action="daily">✨ Вытянуть карту бесплатно</button>
-      <p class="onb-note">Личный разбор дня — только если захочешь углубиться</p>
     </div>
   </div>
 
@@ -842,13 +844,13 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="js/tarot-minor-meanings.js?v=3.245.7"></script>
-  <script defer src="js/data.js?v=3.245.7"></script>
-  <script defer src="js/tarot.js?v=3.245.7"></script>
-  <script defer src="js/biorhythm.js?v=3.245.7"></script>
-  <script defer src="js/chart.js?v=3.245.7"></script>
-  <script defer src="js/api-auth.js?v=3.245.7"></script>
-  <script defer src="js/app.js?v=3.245.7"></script>
+  <script defer src="js/tarot-minor-meanings.js?v=3.245.8"></script>
+  <script defer src="js/data.js?v=3.245.8"></script>
+  <script defer src="js/tarot.js?v=3.245.8"></script>
+  <script defer src="js/biorhythm.js?v=3.245.8"></script>
+  <script defer src="js/chart.js?v=3.245.8"></script>
+  <script defer src="js/api-auth.js?v=3.245.8"></script>
+  <script defer src="js/app.js?v=3.245.8"></script>
 
   <!-- BOTTOM TAB BAR — sticky навигация как в нативном приложении -->
   <nav class="bottom-tabs" id="bottomTabs" aria-label="Основная навигация">

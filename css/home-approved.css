@@ -1,0 +1,29 @@
+#appHeader{background:transparent}
+#dateLabel,#dailyDeck .living-deck-copy,#homeAskBtn small,#homeLoveBtn small{display:none!important}
+#appHeader .app-title{font-size:30px;padding-left:12px}
+#dailyDeck{border:none;box-shadow:none;background:transparent;min-height:0;padding:14px 0 0;margin-bottom:12px}
+#dailyDeck:before,#dailyDeck:after{display:none}
+#livingDeckDraw{display:flex;flex-direction:column;align-items:center;gap:22px;height:auto;padding:0;margin:0}
+#dailyDeck .living-deck-card{position:static!important;inset:auto!important;margin:0!important;width:116px!important;height:174px!important;flex:none!important;animation:none!important;transform:translateY(19px) rotate(-3deg)!important}
+#livingDeckDraw .living-deck-cue{position:static!important;transform:none!important;margin:0!important;display:grid;place-items:center}
+#dailyDeck #livingDeckDraw{height:248px!important;max-height:none!important}
+#dailyDeck .living-deck-cue{background:#a53e33;border:1px solid #e6b869;min-height:52px;width:100%;font-size:16px;text-transform:none;letter-spacing:0;border-radius:16px}
+#livingDeckAllCards{font-size:14px;min-height:44px;text-decoration:none}
+#homeAskBtn{height:60px;min-height:60px;display:flex;align-items:center}
+#homeAskBtn strong{flex:1;text-align:left;font-size:16px}
+#dailyJournalDisclosure{margin-top:8px}
+#homeLoveBtn,#homeDreamBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;gap:3px;height:108px}
+#app .home-primary-row img{order:-1;margin:0}
+#homeLoveBtn{padding-bottom:25px}
+#homeDreamBtn small{color:#e5c494}
+
+/* Card reading: keep the follow-up actions above the fixed tab bar on phones. */
+@media (max-width:600px){
+  #heroCard .hero-card-actions{
+    margin-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+    padding-bottom:8px;
+  }
+  #heroCard #btnShareTarot{order:3;flex-basis:100%;}
+  #heroCard #btnRefreshTarot{order:1;}
+  #heroCard #btnHeroAi{order:2;}
+}

@@ -10,7 +10,7 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- PWA -->
-  <link rel="manifest" href="manifest.json?v=3.245.8">
+  <link rel="manifest" href="manifest.json?v=3.245.10">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,17 +35,18 @@
   <title>Гадалка</title>
 
   <!-- Telegram WebApp SDK -->
-  <script defer src="js/vendor/telegram-web-app.js?v=3.245.8"></script>
+  <script defer src="js/vendor/telegram-web-app.js?v=3.245.10"></script>
 
-  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.245.8">
+  <link rel="stylesheet" href="css/vendor/fonts.css?v=3.245.10">
 
-  <link rel="stylesheet" href="css/styles.css?v=3.245.8">
-  <link rel="stylesheet" href="css/editorial-polish.css?v=3.245.8">
+  <link rel="stylesheet" href="css/styles.css?v=3.245.10">
+  <link rel="stylesheet" href="css/editorial-polish.css?v=3.245.10">
 
-  <link rel="stylesheet" href="css/modern-refresh.css?v=3.245.8" data-modern-refresh>
-  <link rel="stylesheet" href="css/living-deck.css?v=3.245.8" data-living-deck>
-  <link rel="stylesheet" href="css/ritual-entry.css?v=3.245.8">
-  <link rel="stylesheet" href="css/card-art.css?v=3.245.8">
+  <link rel="stylesheet" href="css/modern-refresh.css?v=3.245.10" data-modern-refresh>
+  <link rel="stylesheet" href="css/living-deck.css?v=3.245.10" data-living-deck>
+  <link rel="stylesheet" href="css/ritual-entry.css?v=3.245.10">
+  <link rel="stylesheet" href="css/card-art.css?v=3.245.10">
+  <link rel="stylesheet" href="css/home-approved.css?v=3.245.10">
   <style>
     #onboarding .onb-title { text-wrap: balance; line-height: 1.15; margin: 0 auto 18px; font-size: 30px; max-width: 290px; }
     #onboarding .onb-skip { font: 500 14px/1.3 sans-serif; color: #e3cda9; min-height: 44px; }
@@ -102,7 +103,7 @@
       <div class="app-header-row">
         <div>
           <div class="app-eyebrow" id="dateLabel">Добро пожаловать</div>
-          <h1 class="app-title">Гадалка</h1>
+          <h1 class="app-title">Карта дня</h1>
         </div>
         <button type="button" class="app-user" id="userChip" aria-label="Профиль">
           <span id="userAvatar" aria-hidden="true">✦</span>
@@ -136,7 +137,7 @@
         <span class="living-deck-cue">Вытянуть карту</span>
       </button>
       <div class="living-deck-links">
-        <button type="button" class="living-deck-link" id="livingDeckAllCards">Выбрать другой расклад</button>
+        <button type="button" class="living-deck-link" id="livingDeckAllCards">Другие расклады</button>
       </div>
     </section>
 
@@ -171,7 +172,7 @@
       <div class="home-primary-row">
       <button type="button" class="home-primary-btn" id="homeLoveBtn"><img src="img/spread-art/home-love.webp" width="48" height="48" alt="" style="object-fit:contain"><strong>Про любовь</strong><small>Чувства и следующий шаг</small></button>
       <button type="button" class="home-primary-btn" id="homeDayBtn"><img src="img/spread-art/home-day.webp" width="48" height="48" alt="" style="object-fit:contain"><strong>Мой день</strong><small>Вернуться к карте</small></button>
-      <button type="button" class="home-primary-btn" id="homeDreamBtn"><img src="img/spread-art/dream.webp" width="48" height="48" alt="" style="object-fit:contain"><strong>Сонник</strong><small>Разобрать сон · от 4 маны</small></button>
+      <button type="button" class="home-primary-btn" id="homeDreamBtn"><img src="img/spread-art/dream.webp" width="48" height="48" alt="" style="object-fit:contain"><strong>Сонник</strong><small>от 4 маны</small></button>
       </div>
     </section>
 
@@ -844,13 +845,13 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="js/tarot-minor-meanings.js?v=3.245.8"></script>
-  <script defer src="js/data.js?v=3.245.8"></script>
-  <script defer src="js/tarot.js?v=3.245.8"></script>
-  <script defer src="js/biorhythm.js?v=3.245.8"></script>
-  <script defer src="js/chart.js?v=3.245.8"></script>
-  <script defer src="js/api-auth.js?v=3.245.8"></script>
-  <script defer src="js/app.js?v=3.245.8"></script>
+  <script defer src="js/tarot-minor-meanings.js?v=3.245.10"></script>
+  <script defer src="js/data.js?v=3.245.10"></script>
+  <script defer src="js/tarot.js?v=3.245.10"></script>
+  <script defer src="js/biorhythm.js?v=3.245.10"></script>
+  <script defer src="js/chart.js?v=3.245.10"></script>
+  <script defer src="js/api-auth.js?v=3.245.10"></script>
+  <script defer src="js/app.js?v=3.245.10"></script>
 
   <!-- BOTTOM TAB BAR — sticky навигация как в нативном приложении -->
   <nav class="bottom-tabs" id="bottomTabs" aria-label="Основная навигация">

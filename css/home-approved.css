@@ -19,9 +19,13 @@
 
 /* Card reading: keep the follow-up actions above the fixed tab bar on phones. */
 @media (max-width:600px){
+  html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
   #heroCard .hero-card-actions{
-    margin-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+    /* Leave a full nav-bar clearance after the last action so it can be
+       scrolled fully above the fixed bottom navigation. */
+    margin-bottom:calc(112px + env(safe-area-inset-bottom,0px));
     padding-bottom:8px;
+    scroll-margin-bottom:calc(112px + env(safe-area-inset-bottom,0px));
   }
   #heroCard #btnShareTarot{order:3;flex-basis:100%;}
   #heroCard #btnRefreshTarot{order:1;}

@@ -38,3 +38,47 @@ window.DECK_GYPSY = [
   { id: 'g36', name: 'Крест',       symbol: '✝️', upright: 'Ноша, испытание.', reversed: 'Ноша снята.' }
 ];
 // У цыганских карт 32 (g01–g32). g33–g36 — резерв на расширение колоды.
+
+{
+  const art = {
+  "g01": "img/decks/gypsy/g01.webp?v=5a41e1775ee4",
+  "g02": "img/decks/gypsy/g02.webp?v=8ff16bb0988d",
+  "g03": "img/decks/gypsy/g03.webp?v=292ae326dd6d",
+  "g04": "img/decks/gypsy/g04.webp?v=4e2b7b0b86c0",
+  "g05": "img/decks/gypsy/g05.webp?v=ebfbe970bff5",
+  "g06": "img/decks/gypsy/g06.webp?v=44b7e90e5ad6",
+  "g07": "img/decks/gypsy/g07.webp?v=8ac09292110e",
+  "g08": "img/decks/gypsy/g08.webp?v=dce42fbf659c",
+  "g09": "img/decks/gypsy/g09.webp?v=defd419f200c",
+  "g10": "img/decks/gypsy/g10.webp?v=8587bdca1fc6",
+  "g11": "img/decks/gypsy/g11.webp?v=170262d4af70",
+  "g12": "img/decks/gypsy/g12.webp?v=b3596621a075",
+  "g13": "img/decks/gypsy/g13.webp?v=5edbad71107f",
+  "g14": "img/decks/gypsy/g14.webp?v=9e8b0634a85e",
+  "g15": "img/decks/gypsy/g15.webp?v=dd6038a946d5",
+  "g16": "img/decks/gypsy/g16.webp?v=55c2d4e8a053",
+  "g17": "img/decks/gypsy/g17.webp?v=0cbf754f0a03",
+  "g18": "img/decks/gypsy/g18.webp?v=fd3e7e3cf98f",
+  "g19": "img/decks/gypsy/g19.webp?v=e6a3ea8e0476",
+  "g20": "img/decks/gypsy/g20.webp?v=c07cfd19330e",
+  "g21": "img/decks/gypsy/g21.webp?v=2f217f8055db",
+  "g22": "img/decks/gypsy/g22.webp?v=31cfe5d1bc55",
+  "g23": "img/decks/gypsy/g23.webp?v=a95d38a1fb33",
+  "g24": "img/decks/gypsy/g24.webp?v=c968eaaf413d",
+  "g25": "img/decks/gypsy/g25.webp?v=9d67609ed7bf",
+  "g26": "img/decks/gypsy/g26.webp?v=31c270309844",
+  "g27": "img/decks/gypsy/g27.webp?v=11f9c7636b6e",
+  "g28": "img/decks/gypsy/g28.webp?v=be667d871bae",
+  "g29": "img/decks/gypsy/g29.webp?v=61cea8e991e3",
+  "g30": "img/decks/gypsy/g30.webp?v=1db72635615d",
+  "g31": "img/decks/gypsy/g31.webp?v=fa722c7aadf3",
+  "g32": "img/decks/gypsy/g32.webp?v=c7d19679d46f",
+  "g33": "img/decks/gypsy/g33.webp?v=55e9d0c165ea",
+  "g34": "img/decks/gypsy/g34.webp?v=93b5ed24edd5",
+  "g35": "img/decks/gypsy/g35.webp?v=2fc9adc36666",
+  "g36": "img/decks/gypsy/g36.webp?v=7a5e27395e78"
+};
+  for (const card of window.DECK_GYPSY) {
+    if (art[card.id]) card.image = art[card.id];
+  }
+}

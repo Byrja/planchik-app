@@ -1,6 +1,75 @@
 .card-art-retry[hidden], .arc-reveal-face img[hidden] { display: none !important; }
 #arcStage .card-art-retry { position: absolute; inset: 0; width: 100%; min-width: 0; padding: 3px; white-space: normal; overflow-wrap: anywhere; font-size: 12px; }
 #heroCard[data-revealed="false"] .card-art-retry { display: none; }
+#arcStage[data-deck="gypsy"], #arcStage .arc-reveal-face[data-deck="gypsy"] { --deck-back: url('../img/decks/gypsy/back.webp?v=4e1a1aa2e92a'); }
+#arcStage[data-deck="lenormand"], #arcStage .arc-reveal-face[data-deck="lenormand"] { --deck-back: url('../img/decks/lenormand/back.webp?v=05dd043553d8'); }
+#arcStage[data-deck="tarot"], #arcStage .arc-reveal-face[data-deck="tarot"] { --deck-back: url('../img/decks/tarot/back.webp?v=292b4679f6b9'); }
+#arcStage[data-deck="runes"], #arcStage .arc-reveal-face[data-deck="runes"] { --deck-back: url('../img/decks/runes/back.webp?v=91f88464a0a5'); }
+#arcStage[data-deck="playing"], #arcStage .arc-reveal-face[data-deck="playing"] { --deck-back: url('../img/decks/playing/back.webp?v=a8dfcdbd1245'); }
+#arcStage[data-deck="gypsy"] { --deck-table: url('../img/decks/gypsy/table.webp?v=fcc8befacccc'); }
+#arcStage[data-deck="lenormand"] { --deck-table: url('../img/decks/lenormand/table.webp?v=9f225f33e7fa'); }
+#arcStage[data-deck="tarot"] { --deck-table: url('../img/decks/tarot/table.webp?v=47b587d5932a'); }
+#arcStage[data-deck="runes"] { --deck-table: url('../img/decks/runes/table.webp?v=7e31c502ecf6'); }
+#arcStage[data-deck="playing"] { --deck-table: url('../img/decks/playing/table.webp?v=03140196f0ef'); }
+#arcStage[data-deck] {
+  background: #100d18 var(--deck-table, radial-gradient(ellipse,#292039,#100d18)) center / 100% 100% no-repeat;
+  border-radius: 16px;
+  padding: clamp(32px, 12vw, 60px) 10px;
+  box-sizing: border-box;
+  min-height: clamp(260px, 111vw, 480px);
+}
+#arcStage[data-deck]::before { display: none; }
+#arcStage .arc-reveal-btn, #arcStage .arc-card-back, #arcStage .arc-turn-back {
+  background-image: var(--deck-back, url('../img/cards/back-moon.webp')) !important;
+}
+#arcStage .arc-reveal-face, #arcStage #cardStage { box-shadow: 0 6px 12px #0009, 0 1px 3px #0008; border-radius: 8px; }
+#arcStage :is(.arc-mini-card-name,.arc-mini-card-label,.arc-reveal-progress,.arc-deck-hint) { color: #fff1d8; text-shadow: 0 1px 4px #000, 0 0 6px #000; }
+#arcStage .arc-open-caption { white-space: nowrap; font-size: 10px; letter-spacing: 0; }
+#arcStage[data-deck="all"] .arc-mini-card-label {
+  font-size: clamp(10px, 2.8vw, 12px);
+  text-transform: none;
+  letter-spacing: 0;
+  padding-inline: 0;
+}
+@font-face {
+  font-family: Lora; font-weight: 600; font-display: swap;
+  src: url('../fonts/lora-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F;
+}
+@font-face {
+  font-family: Lora; font-weight: 600; font-display: swap;
+  src: url('../fonts/lora-cyrillic-600-normal.woff2') format('woff2');
+  unicode-range: U+0400-045F,U+0490-0491,U+2116;
+}
+@font-face {
+  font-family: Manrope; font-weight: 200 800; font-display: swap;
+  src: url('../fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F;
+}
+@font-face {
+  font-family: Manrope; font-weight: 200 800; font-display: swap;
+  src: url('../fonts/manrope-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0400-045F,U+0490-0491,U+2116;
+}
+#arcStage :is(.arc-mini-card-name,.arc-reveal-progress), #arcInter .arc-inter-title {
+  font: 600 17px/1.3 Lora, Georgia, serif;
+  letter-spacing: normal; text-transform: none; text-wrap: balance;
+}
+#arcStage .arc-mini-card-name { font-size: clamp(13px, 3.9vw, 16px); overflow-wrap: anywhere; }
+#arcStage[data-deck="all"] .arc-mini-card-name { font: 600 11px/1.25 Manrope, sans-serif; }
+#arcStage .arc-mini-card-label, #arcStage .arc-open-caption {
+  font: 600 12px/1.35 Manrope, sans-serif;
+  letter-spacing: normal; text-transform: none; text-wrap: balance;
+}
+#arcStage .arc-open-caption { font-size: 11px; }
+#arcStage[data-deck="all"] .arc-open-caption { font-size: 10px; padding-inline: 1px; }
+#arcInter { font-family: Manrope, sans-serif; }
+#arcInter :is(.arc-inter-main,.arc-inter-context,.arc-inter-shadow) { font: 450 16px/1.55 Manrope, sans-serif; }
+#arcInter .arc-inter-card { font: 600 14px/1.4 Manrope, sans-serif; }
+button, input, select, textarea, #onboarding .onb-skip, #onboarding .onb-action { font-family: var(--sans); }
+#onboarding .onb-skip { font-family: var(--sans) !important; }
+:is(h1,h2,h3,h4,.app-title,.onb-title,.panel-title,.arc-panel-title) { font-family: var(--serif); font-weight: 600; }
+
 /* Illustrated backs: keep the full gold frame visible. */
 #onboarding .onb-illust, #livingDeckDraw .living-deck-card,
 body .arc-reveal-grid .arc-reveal-btn, body .arc-card-face.arc-card-back {

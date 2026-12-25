@@ -68,7 +68,7 @@ body {
     radial-gradient(60% 48% at -10% 64%, rgba(157, 62, 53, .10), transparent 72%),
     linear-gradient(180deg, #173f34 0%, #103128 52%, #0c2922 100%);
   color: var(--ink);
-  font-family: 'Literata Deck', Georgia, serif;
+  font-family: var(--sans);
 }
 body::before {
   opacity: .48;
@@ -99,7 +99,7 @@ body.onboarding-open { overflow: hidden; }
 .home-profile-state h2,
 .today-wow h2,
 .moon-card-title {
-  font-family: 'Yeseva One Deck', 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--serif);
   font-weight: 400;
   letter-spacing: -.025em;
 }
@@ -113,7 +113,7 @@ body.onboarding-open { overflow: hidden; }
 .home-profile-state-kicker,
 .daily-card-teaser-kicker,
 .living-deck-kicker {
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--sans);
   text-transform: uppercase;
   letter-spacing: .15em;
 }
@@ -245,7 +245,7 @@ body[data-active-route="daily"] {
   border-radius: 999px;
   background: rgba(17, 53, 44, .94);
   color: var(--deck-cream);
-  font: 700 11px/1 Inter, system-ui, sans-serif;
+  font: 700 11px/1 var(--sans);
   letter-spacing: .06em;
   text-transform: uppercase;
   transform: translateX(-50%);
@@ -258,7 +258,7 @@ body[data-active-route="daily"] {
   border: 0;
   background: transparent;
   color: var(--gold-2);
-  font: 650 12px/1.2 Inter, system-ui, sans-serif;
+  font: 650 12px/1.2 var(--sans);
   text-decoration: underline;
   text-decoration-color: rgba(217,184,102,.42);
   text-underline-offset: 4px;
@@ -335,7 +335,7 @@ body[data-active-route="daily"] {
 .arc-button,
 .home-primary-btn,
 .quick-tile,
-.bottom-tab { font-family: Inter, system-ui, sans-serif; }
+.bottom-tab { font-family: var(--sans); }
 .btn-primary,
 .btn-gold,
 .arc-btn-primary {

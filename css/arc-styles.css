@@ -32,8 +32,7 @@
   --line-gold: rgba(212, 175, 55, 0.35);
   --danger:    #d13b3b;
   --shadow-deep: 0 30px 80px -20px rgba(0,0,0,0.6);
-  --serif:     'Cormorant Garamond', 'Times New Roman', serif;
-  --sans:      'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
   --r-sm: 8px;
   --r-md: 14px;
   --r-lg: 22px;
@@ -1797,7 +1796,7 @@
 .arc-reveal-btn:disabled { border-color: var(--line-gold); color: var(--ink-dim); cursor: default; }
 .arc-reveal-face .arc-compass { width: 62%; height: auto; stroke-width: 1.2; }
 .arc-card-index { position: absolute; top: 9px; left: 10px; font: 12px/1 var(--serif); }
-.arc-open-caption { position: absolute; bottom: 10px; font: 600 12px/1.2 system-ui, sans-serif; }
+.arc-open-caption { position: absolute; bottom: 10px; font: 600 12px/1.2 var(--sans); }
 .arc-reveal-btn:disabled .arc-open-caption { visibility: hidden; }
 .arc-reveal-btn:disabled .arc-compass { opacity: .48; }
 .arc-reveal-btn:enabled, .arc-turn-back { background: #33283f; color: #ffe4ab; }

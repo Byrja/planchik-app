@@ -24,8 +24,8 @@
   --panel-border: var(--line);
   --danger:    #d13b3b;
   --ok:        #2db872;
-  --serif:     'Cormorant Garamond', 'Times New Roman', serif;
-  --sans:      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --serif: Lora, Georgia, serif;
+  --sans: Manrope, system-ui, sans-serif;
 
   /* Fluid type scale (Batch C) */
   --fs-display: clamp(28px, 7.2vw, 36px);
@@ -1680,7 +1680,7 @@ body[data-active-route="daily"] #screen-day > :not(#heroCard, #dailyJournalDiscl
 .compat-score-ring[data-cat="challenging"] { border-color: rgba(220,140,120,0.45); }
 .compat-score-ring[data-cat="difficult"]   { border-color: rgba(180,120,140,0.5); }
 .compat-score-num {
-  font-family: 'Georgia', 'Playfair Display', serif;
+  font-family: var(--serif);
   font-size: 44px;
   font-weight: 600;
   line-height: 1;
@@ -1708,7 +1708,7 @@ body[data-active-route="daily"] #screen-day > :not(#heroCard, #dailyJournalDiscl
   justify-content: center;
   gap: 6px;
   flex-wrap: wrap;
-  font-family: 'Georgia', 'Playfair Display', serif;
+  font-family: var(--serif);
   margin-top: 8px;
 }
 .compat-pair-name { font-size: 18px; color: var(--ink); font-weight: 500; }
@@ -2776,7 +2776,7 @@ button, .btn, .quick-tile, .bottom-tab, .panel-close { touch-action: manipulatio
 .home-ask-kicker { margin: 0 0 4px; color: var(--gold-2); font-size: 11px; letter-spacing: 1.3px; text-transform: uppercase; }
 .home-ask-flow h2 { margin: 0; font-family: var(--serif); font-size: 21px; line-height: 1.1; }
 .home-ask-price { flex: 0 0 auto; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(212,175,55,0.38); color: var(--gold-2); background: rgba(212,175,55,0.10); font-size: 12px; font-weight: 700; }
-.home-ask-input { width: 100%; min-height: 92px; resize: vertical; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 12px 13px; color: var(--ink); background: rgba(0,0,0,0.24); font: 15px/1.45 system-ui, -apple-system, sans-serif; outline: none; }
+.home-ask-input { width: 100%; min-height: 92px; resize: vertical; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 12px 13px; color: var(--ink); background: rgba(0,0,0,0.24); font: 15px/1.45 var(--sans); outline: none; }
 .home-ask-input:focus { border-color: rgba(212,175,55,0.58); box-shadow: 0 0 0 3px rgba(212,175,55,0.10); }
 .home-ask-chips, .home-ask-spreads, .home-ask-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .home-ask-chips button, .home-ask-spreads button { min-height: 38px; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); color: var(--ink-dim); background: rgba(255,255,255,0.06); font-weight: 650; }

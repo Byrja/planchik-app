@@ -37,3 +37,64 @@ window.DECK_LENORMAND = [
   { id: 'anchor',   name: 'Якорь',    symbol: '⚓', upright: 'Стабильность, стойкость, надёжность, дно, на котором стоите. Якорь в Ленормане — это про опору, которая держит. Работа, отношения, привычка, вера, человек, дом — то, на что вы можете положиться, когда штормит. Якорь не поднимает вас наверх — он не даёт утонуть. И в этом его ценность. Если в вашей жизни есть якорь — берегите его. Если нет — ищите. Практика: перечислите 5 вещей/людей, на которых вы стоите. Если список пуст — пора что-то менять. Без якоря — в открытом море.', reversed: 'Застой, якорь, который тянет вниз. Или — отсутствие опоры. Перевёрнутый Якорь — это либо то, что держало, стало держать слишком крепко, и теперь вы на дне, которое выбрали не вы (работа, отношения, город, привычка), либо — якоря нет вообще, и вас несёт течением. Обе крайности плохи. Практика: если застряли — спросите себя: «Якорь меня держит или я за него цепляюсь?». Разница огромная.', shadow: 'Якорь, забытый на дне. Когда опора, которая была, исчезла, а вы по привычке стоите, как будто она есть, — вы висите в пустоте. Иногда нужно признать, что дна больше нет, и начать плыть.' },
   { id: 'cross',    name: 'Крест',    symbol: '✝️', upright: 'Ноша, страдание, выбор, который нужно сделать. Тяжесть.', reversed: 'Ноша снята, или страдание, которому вы сдались.', shadow: 'Крест, который вы несёте, неся не свой.' }
 ];
+
+{
+  const art = {
+  "rider": "img/decks/lenormand/rider.webp?v=04d6437f9b21",
+  "clover": "img/decks/lenormand/clover.webp?v=32cebd34a402",
+  "ship": "img/decks/lenormand/ship.webp?v=26d9737f85a8",
+  "house": "img/decks/lenormand/house.webp?v=cae9fa1b5358",
+  "tree": "img/decks/lenormand/tree.webp?v=e719390b6539",
+  "clouds": "img/decks/lenormand/clouds.webp?v=79425535e3d8",
+  "snake": "img/decks/lenormand/snake.webp?v=f1be7af7990c",
+  "coffin": "img/decks/lenormand/coffin.webp?v=b632d8b04514",
+  "bouquet": "img/decks/lenormand/bouquet.webp?v=32d325149e98",
+  "scythe": "img/decks/lenormand/scythe.webp?v=36efd1d73f17",
+  "whip": "img/decks/lenormand/whip.webp?v=1d4a4f39ad72",
+  "birds": "img/decks/lenormand/birds.webp?v=40c522338f2a",
+  "child": "img/decks/lenormand/child.webp?v=6920a9303182",
+  "fox": "img/decks/lenormand/fox.webp?v=6ba2797eef9b",
+  "bear": "img/decks/lenormand/bear.webp?v=5256e0ffca46",
+  "stars": "img/decks/lenormand/stars.webp?v=2a563c400223",
+  "stork": "img/decks/lenormand/stork.webp?v=14bdc5946da1",
+  "dog": "img/decks/lenormand/dog.webp?v=cae5c6cac2b6",
+  "tower": "img/decks/lenormand/tower.webp?v=4c0d924ac25e",
+  "garden": "img/decks/lenormand/garden.webp?v=92a895f99161",
+  "mountain": "img/decks/lenormand/mountain.webp?v=a23bedb4667d",
+  "crossroad": "img/decks/lenormand/crossroad.webp?v=3ea8ca529d3e",
+  "mice": "img/decks/lenormand/mice.webp?v=b78060733b52",
+  "heart": "img/decks/lenormand/heart.webp?v=cfa286838a41",
+  "ring": "img/decks/lenormand/ring.webp?v=d3ce01a396ce"
+};
+  for (const card of window.DECK_LENORMAND) {
+    if (art[card.id]) card.image = art[card.id];
+  }
+}
+
+// Local artwork: batch8
+{
+  const art = {
+    'book': 'img/decks/lenormand/book.webp?v=8f33a2c730d6',
+    'letter': 'img/decks/lenormand/letter.webp?v=017bedabc8cc',
+    'man': 'img/decks/lenormand/man.webp?v=4a17cec0b70d',
+    'woman': 'img/decks/lenormand/woman.webp?v=1064dce571de',
+    'lily': 'img/decks/lenormand/lily.webp?v=ab97fde32395',
+  };
+  for (const card of window.DECK_LENORMAND) {
+    if (art[card.id]) card.image = art[card.id];
+  }
+}
+// Local artwork: batch9
+{
+  const art = {
+  "sun": "img/decks/lenormand/sun.webp?v=1806d896c850",
+  "moon": "img/decks/lenormand/moon.webp?v=12fed19dd753",
+  "key": "img/decks/lenormand/key.webp?v=e8179671c807",
+  "fish": "img/decks/lenormand/fish.webp?v=c40b33842fce",
+  "anchor": "img/decks/lenormand/anchor.webp?v=9856544c0aa5",
+  "cross": "img/decks/lenormand/cross.webp?v=6401b33961cb"
+};
+  for (const card of window.DECK_LENORMAND) {
+    if (art[card.id]) card.image = art[card.id];
+  }
+}

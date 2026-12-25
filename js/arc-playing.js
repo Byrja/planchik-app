@@ -38,3 +38,31 @@ SUITS.forEach(s => {
     });
   });
 });
+
+{
+  const art = {
+  "spades_6": "img/decks/playing/spades_6.webp?v=5413a3829d44",
+  "spades_7": "img/decks/playing/spades_7.webp?v=01f16b803ca2",
+  "spades_8": "img/decks/playing/spades_8.webp?v=e329726190a3",
+  "spades_9": "img/decks/playing/spades_9.webp?v=09aa509bd4eb",
+  "spades_10": "img/decks/playing/spades_10.webp?v=89ea83145dd2",
+  "clubs_6": "img/decks/playing/clubs_6.webp?v=7fe5431ba9e2",
+  "clubs_7": "img/decks/playing/clubs_7.webp?v=ee8ef9baccfe",
+  "clubs_8": "img/decks/playing/clubs_8.webp?v=60678ec9404a",
+  "clubs_9": "img/decks/playing/clubs_9.webp?v=71875b0dd51a",
+  "clubs_10": "img/decks/playing/clubs_10.webp?v=16a9b047e49e",
+  "diamonds_6": "img/decks/playing/diamonds_6.webp?v=5fe3516b518e",
+  "diamonds_7": "img/decks/playing/diamonds_7.webp?v=c4cc06b3cce5",
+  "diamonds_8": "img/decks/playing/diamonds_8.webp?v=6eeee08f02ad",
+  "diamonds_9": "img/decks/playing/diamonds_9.webp?v=5befccaa1a19",
+  "diamonds_10": "img/decks/playing/diamonds_10.webp?v=045ce68193f7",
+  "hearts_6": "img/decks/playing/hearts_6.webp?v=d654ab0a103b",
+  "hearts_7": "img/decks/playing/hearts_7.webp?v=8f8b932d7941",
+  "hearts_8": "img/decks/playing/hearts_8.webp?v=1165daed486d",
+  "hearts_9": "img/decks/playing/hearts_9.webp?v=0d6fcfa3002a",
+  "hearts_10": "img/decks/playing/hearts_10.webp?v=546416dc245c"
+};
+  for (const card of window.DECK_PLAYING) {
+    if (art[card.id]) card.image = art[card.id];
+  }
+}

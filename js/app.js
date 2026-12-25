@@ -3149,10 +3149,10 @@
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#f5d76e';
-    ctx.font = '700 34px Georgia, serif';
+    ctx.font = '700 34px Lora, Georgia, serif';
     ctx.fillText('КАРТА ДНЯ', W / 2, 132);
     ctx.fillStyle = 'rgba(255,255,255,0.72)';
-    ctx.font = '28px system-ui, -apple-system, sans-serif';
+    ctx.font = '28px Manrope, system-ui, sans-serif';
     ctx.fillText(DATA.dateLabel(), W / 2, 178);
 
     const cardX = 255, cardY = 250, cardW = 570, cardH = 850;
@@ -3176,7 +3176,7 @@
       ctx.restore();
     } else {
       ctx.fillStyle = '#d4af37';
-      ctx.font = '120px Georgia, serif';
+      ctx.font = '120px Lora, Georgia, serif';
       ctx.fillText('✦', W / 2, cardY + cardH / 2);
     }
     ctx.lineWidth = 6;
@@ -3185,31 +3185,31 @@
     ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 64px Georgia, serif';
+    ctx.font = '700 64px Lora, Georgia, serif';
     ctx.fillText(c.name || 'Карта дня', W / 2, 1215);
     if (c.reversed) {
       ctx.fillStyle = 'rgba(212,175,55,0.18)';
       roundRectPath(ctx, 360, 1240, 360, 56, 28);
       ctx.fill();
       ctx.fillStyle = '#f5d76e';
-      ctx.font = '700 26px system-ui, -apple-system, sans-serif';
+      ctx.font = '700 26px Manrope, system-ui, sans-serif';
       ctx.fillText('ПЕРЕВЁРНУТАЯ', W / 2, 1277);
     }
 
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(255,255,255,0.86)';
-    ctx.font = '36px Georgia, serif';
+    ctx.font = '36px Lora, Georgia, serif';
     const y1 = wrapCanvasText(ctx, c.upright || c.mood || '', 120, c.reversed ? 1350 : 1318, 840, 50, 4);
     ctx.fillStyle = '#f5d76e';
-    ctx.font = '700 30px system-ui, -apple-system, sans-serif';
+    ctx.font = '700 30px Manrope, system-ui, sans-serif';
     ctx.fillText('Совет дня', 120, y1 + 44);
     ctx.fillStyle = 'rgba(255,255,255,0.82)';
-    ctx.font = '32px system-ui, -apple-system, sans-serif';
+    ctx.font = '32px Manrope, system-ui, sans-serif';
     wrapCanvasText(ctx, c.advice || '', 120, y1 + 92, 840, 44, 3);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255,255,255,0.62)';
-    ctx.font = '28px system-ui, -apple-system, sans-serif';
+    ctx.font = '28px Manrope, system-ui, sans-serif';
     ctx.fillText('Гадалка · @astro_byrbot', W / 2, H - 96);
     return canvas.toDataURL('image/png');
   }

@@ -41,7 +41,7 @@
     lenormand:{ label: 'Ленорман',      deck: () => window.DECK_LENORMAND, hint: '36 карт' },
     runes:    { label: 'Руны',          deck: () => window.DECK_RUNES,     hint: 'Elder Futhark' },
     gypsy:    { label: 'Цыганские',     deck: () => window.DECK_GYPSY,     hint: '36 карт' },
-    playing:  { label: 'Игральные',     deck: () => window.DECK_PLAYING,   hint: 'Колода 36' }
+    playing:  { label: 'Игральные',     deck: () => window.DECK_PLAYING,   hint: '20 карт' }
   };
   const DECK_IDS = Object.keys(DECKS);
 
@@ -181,7 +181,6 @@
         <summary>Другие расклады</summary>
         <div class="arc-other-grid">${Object.keys(SPREADS).filter(id => !PRIMARY_SPREADS.includes(id)).map(button).join('')}</div>
       </details>
-      <p class="arc-selected-spread" id="arcSelectedSpread" role="status">Выбран расклад: <strong>${escapeHtml(getSpreadName(state.spread))}</strong></p>
     </div>`;
   }
 
@@ -572,7 +571,7 @@
     allBtn.className = 'arc-chip' + (state.deck === 'all' ? ' is-active' : '');
     allBtn.type = 'button';
     allBtn.innerHTML = `<span class="arc-chip-label">Все колоды</span><span class="arc-chip-hint">5 колод · по одной карте из каждой</span>`;
-    allBtn.onclick = () => { state.deck = 'all'; resetReading(); renderDeckChips(); updateSpreadHeader(); };
+    allBtn.onclick = () => { state.deck = 'all'; resetReading(); renderDeckChips(); updateSpreadHeader(); renderCards(); };
     wrap.appendChild(allBtn);
     // Остальные колоды
     Object.entries(DECKS).forEach(([id, info]) => {
@@ -580,7 +579,7 @@
       b.className = 'arc-chip' + (state.deck === id ? ' is-active' : '');
       b.type = 'button';
       b.innerHTML = `<span class="arc-chip-label">${info.label}</span><span class="arc-chip-hint">${info.hint}</span>`;
-      b.onclick = () => { state.deck = id; resetReading(); renderDeckChips(); updateSpreadHeader(); };
+      b.onclick = () => { state.deck = id; resetReading(); renderDeckChips(); updateSpreadHeader(); renderCards(); };
       wrap.appendChild(b);
     });
   }
@@ -917,18 +916,18 @@ ${reading.detail}
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#f5d76e';
-    ctx.font = '700 34px Georgia, serif';
+    ctx.font = '700 34px Lora, Georgia, serif';
     ctx.fillText('ГАДАЛКА', W / 2, 110);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 58px Georgia, serif';
+    ctx.font = '700 58px Lora, Georgia, serif';
     arcWrapText(ctx, cfg.title || 'Расклад', W / 2, 190, 880, 64, 2);
     ctx.fillStyle = 'rgba(255,255,255,0.72)';
-    ctx.font = '28px system-ui, -apple-system, sans-serif';
+    ctx.font = '28px Manrope, system-ui, sans-serif';
     ctx.fillText(deckName, W / 2, 330);
 
     if (state.question) {
       ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      ctx.font = '32px system-ui, -apple-system, sans-serif';
+      ctx.font = '32px Manrope, system-ui, sans-serif';
       arcWrapText(ctx, `«${state.question}»`, W / 2, 400, 870, 42, 3);
     }
 
@@ -967,7 +966,7 @@ ${reading.detail}
         ctx.restore();
       } else {
         ctx.fillStyle = '#d4af37';
-        ctx.font = `${count === 1 ? 112 : 72}px Georgia, serif`;
+        ctx.font = `${count === 1 ? 112 : 72}px Lora, Georgia, serif`;
         ctx.fillText(c.symbol || '✦', x + cardW / 2, y + cardH / 2);
       }
       ctx.lineWidth = 5;
@@ -978,24 +977,24 @@ ${reading.detail}
     }
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 42px Georgia, serif';
+    ctx.font = '700 42px Lora, Georgia, serif';
     const names = cards.slice(0, 3).map(c => `${c.name}${c.reversed ? ' ↺' : ''}`).join(' · ');
     let nextY = arcWrapText(ctx, names, W / 2, 1260, 900, 50, 3) + 36;
     const first = cards[0];
     const meaning = first ? (first.reversed || first.upright || '') : '';
     ctx.fillStyle = 'rgba(255,255,255,0.84)';
-    ctx.font = '31px system-ui, -apple-system, sans-serif';
+    ctx.font = '31px Manrope, system-ui, sans-serif';
     nextY = arcWrapText(ctx, meaning, W / 2, nextY, 850, 42, 5) + 64;
 
     ctx.fillStyle = 'rgba(245,215,110,0.16)';
     arcRoundRect(ctx, 150, nextY, 780, 92, 46);
     ctx.fill();
     ctx.fillStyle = '#f5d76e';
-    ctx.font = '700 30px system-ui, -apple-system, sans-serif';
+    ctx.font = '700 30px Manrope, system-ui, sans-serif';
     ctx.fillText('Открыть свой расклад в Telegram', W / 2, nextY + 58);
 
     ctx.fillStyle = 'rgba(255,255,255,0.64)';
-    ctx.font = '26px system-ui, -apple-system, sans-serif';
+    ctx.font = '26px Manrope, system-ui, sans-serif';
     ctx.fillText('@astro_byrbot · карты не принимают решений за вас', W / 2, H - 86);
     return canvas.toDataURL('image/png');
   }
@@ -1195,6 +1194,7 @@ ${reading.detail}
   function renderCards() {
     const stage = r$('#arcStage');
     if (!stage) return;
+    stage.dataset.deck = state.deck;
     const n = state.cards.length;
     if (n === 0) {
       const isAllDecks = state.deck === 'all';
@@ -1230,7 +1230,7 @@ ${reading.detail}
         <div class="arc-cards-grid arc-reveal-grid" data-count="${n}">${state.cards.map((c, i) => {
           const label = (state.deck === 'all' ? c.deckLabel : positions[i]) || `Карта ${i + 1}`;
           return `<div class="arc-reveal-slot">
-            <div class="arc-reveal-face">
+            <div class="arc-reveal-face" data-deck="${escapeHtml(state.deck === 'all' ? c.deck : state.deck)}">
               <button type="button" class="arc-reveal-btn" aria-label="Открыть карту ${i + 1} из ${n}: ${escapeHtml(label)}" ${i ? 'disabled' : ''}>
                 <svg class="arc-compass" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="32" cy="32" r="22"/><path d="M32 4 38 26 60 32 38 38 32 60 26 38 4 32 26 26Z"/><circle cx="32" cy="32" r="5"/></svg><span class="arc-card-index" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="arc-open-caption" aria-hidden="true">Открыть</span>
               </button>
@@ -1571,6 +1571,10 @@ ${reading.detail}
       <details class="arc-settings" id="arcSettings"${state.settingsOpen ? ' open' : ''}>
         <summary>Настроить расклад</summary>
         ${spreadCatalogMarkup()}
+      <div class="arc-block">
+        <div class="arc-label">Колода</div>
+        <div id="deckChips" class="arc-deck-chips" role="radiogroup" aria-label="Выбор колоды"></div>
+      </div>
       <div class="arc-scenario-block" aria-label="Вопрос Гадалке">
         <div class="arc-scenario-kicker">Напишите вопрос здесь</div>
         <div class="arc-ask-box">
@@ -1586,11 +1590,6 @@ ${reading.detail}
         </details>
       </div>
       ${variantsHtml}
-
-      <div class="arc-block">
-        <div class="arc-label">Колода</div>
-        <div id="deckChips" class="arc-deck-chips" role="radiogroup" aria-label="Выбор колоды"></div>
-      </div>
       </details>
 
       <div class="arc-stage" id="arcStage"></div>

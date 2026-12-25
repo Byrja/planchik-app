@@ -1202,7 +1202,7 @@ ${reading.detail}
       const deckHint = isAllDecks ? 'По одной карте из каждой колоды' : DECKS[state.deck].hint;
       stage.innerHTML = `
         <div class="arc-deck-ready">
-          <p class="arc-deck-hint"><strong>${deckLabel}</strong> · ${deckHint}. Задайте вопрос и нажмите «Тянуть».</p>
+          <p class="arc-deck-hint"><strong>${deckLabel}</strong> · ${deckHint}</p>
         </div>`;
       return;
     }

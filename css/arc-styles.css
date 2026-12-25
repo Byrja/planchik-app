@@ -2396,6 +2396,32 @@
 }
 
 
+/* Choice screen: show reset only when a reading can be cleared. */
+#arcMain #ctaReset:disabled { display: none; }
+#arcMain #ctaDraw {
+  min-height: 52px !important; /* override shared 44px touch minimum */
+  width: 100%;
+}
+#arcPortal #arcSettings > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+  border-color: rgba(255,255,255,.14);
+}
+#arcSettings > summary::-webkit-details-marker { display: none; }
+#arcSettings > summary::after {
+  content: '+';
+  color: var(--gold-2, #f5d76e);
+  font-size: 18px;
+  line-height: 1;
+}
+#arcSettings[open] > summary::after { content: '−'; }
+
 /* ---------- LOVE / VIRAL FUNNEL ACCENTS ---------- */
 .arc-scenario-card[data-scenario="love"] {
   border-color: rgba(255,110,160,0.28);

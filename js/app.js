@@ -3872,8 +3872,12 @@
 
 
   function setBottomTabActive(which) {
+    const title = $('.app-title');
     $$('.bottom-tab').forEach(t => {
       const active = t.dataset.tab === which;
+      if (active && title) {
+        title.textContent = which === 'home' ? 'Карта дня' : t.querySelector('span').textContent;
+      }
       t.classList.toggle('is-active', active);
       if (active) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });

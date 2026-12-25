@@ -614,7 +614,7 @@
     state.lastEntryId = null;
     const res = r$('#arcResult'); if (res) res.hidden = true;
     const stage = r$('#arcStage'); if (stage) stage.classList.add('is-lit');
-    const btnD = r$('#ctaDraw'); if (btnD) { btnD.disabled = false; btnD.textContent = 'Тянуть карту'; }
+    const btnD = r$('#ctaDraw'); if (btnD) { btnD.disabled = false; btnD.textContent = state.spread === 'one' && state.deck !== 'all' ? 'Выбрать карту' : 'Тянуть карту'; }
     const btnR = r$('#ctaReset'); if (btnR) btnR.disabled = true;
     const btnS = r$('#ctaShare'); if (btnS) btnS.style.display = 'none';
   }
@@ -1202,26 +1202,32 @@ ${reading.detail}
     if (!stage) return;
     stage.dataset.deck = state.deck;
     const n = state.cards.length;
+    const single = state.spread === 'one' && state.deck !== 'all';
+    root().dataset.one = !single ? '' : n ? 'result' : state.pendingCards.length ? 'choice' : 'ready';
+    if (single && !n && !state.pendingCards.length) r$('#ctaDraw').textContent = 'Выбрать карту';
     if (n === 0 && state.pendingCards.length) {
       stage.innerHTML = `
         <div class="arc-choice-wrap">
-          <p class="arc-choice-title">Выбери одну карту</p>
-          <p class="arc-choice-sub">Не выбирай долго — нажми на ту, которая первой притянула взгляд.</p>
+          <h2 class="arc-choice-title">Выбери одну карту</h2>
           <div class="arc-choice-grid" role="group" aria-label="Закрытые карты для выбора">
             ${state.pendingCards.map((c, i) => `<button type="button" class="arc-choice-card${i === state.selectedCandidate ? ' is-selected' : ''}" data-choice="${i}" aria-label="Выбрать карту ${i + 1}" aria-pressed="${i === state.selectedCandidate}"><span class="arc-choice-mark">✦</span><span class="arc-choice-number">${String(i + 1).padStart(2, '0')}</span></button>`).join('')}
           </div>
-          <button type="button" class="arc-cta arc-cta-primary arc-choice-confirm"${state.selectedCandidate < 0 ? ' disabled' : ''}>Открыть выбранную карту</button>
+          <button type="button" class="arc-cta arc-cta-primary arc-choice-confirm"${state.selectedCandidate < 0 ? ' disabled' : ''}>Открыть</button>
         </div>`;
       stage.querySelectorAll('.arc-choice-card').forEach((button) => {
         button.onclick = () => {
           state.selectedCandidate = Number(button.dataset.choice);
-          renderCards();
+          for (const card of stage.querySelectorAll('.arc-choice-card')) {
+            card.classList.toggle('is-selected', card === button);
+            card.setAttribute('aria-pressed', String(card === button));
+          }
+          confirm.disabled = false;
           tryVibrate(10);
         };
       });
       const confirm = stage.querySelector('.arc-choice-confirm');
       if (confirm) confirm.onclick = () => {
-        if (state.selectedCandidate < 0) return;
+        if (state.selectedCandidate < 0 || !state.pendingCards.length) return;
         const picked = state.pendingCards[state.selectedCandidate];
         const allowReversed = !NO_REVERSED.has(state.deck);
         const reversed = allowReversed && Math.random() < 0.30;
@@ -1240,6 +1246,16 @@ ${reading.detail}
       const isAllDecks = state.deck === 'all';
       const deckLabel = isAllDecks ? 'Все колоды' : DECKS[state.deck].label;
       const deckHint = isAllDecks ? 'По одной карте из каждой колоды' : DECKS[state.deck].hint;
+      if (single) {
+        stage.innerHTML = `<label class="arc-picker">Колода<select aria-label="Колода">${Object.entries(DECKS).map(([id, deck]) =>
+          `<option value="${id}"${state.deck === id ? ' selected' : ''}>${escapeHtml(deck.label)}</option>`).join('')}</select></label>`;
+        stage.querySelector('select').onchange = event => {
+          state.deck = event.target.value;
+          resetReading(); renderDeckChips(); updateSpreadHeader(); renderCards();
+          stage.querySelector('select').focus({ preventScroll: true });
+        };
+        return;
+      }
       stage.innerHTML = `
         <div class="arc-deck-ready">
           <p class="arc-deck-hint"><strong>${deckLabel}</strong> · ${deckHint}</p>

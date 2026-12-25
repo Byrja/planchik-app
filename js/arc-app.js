@@ -317,7 +317,10 @@
     settingsOpen: false,
     deck: 'tarot',     // active deck
     reversed: false,
-    cards: [],         // массив вытянутых карт для текущего расклада
+    cards: [],         // массив открытых карт для текущего расклада
+    pendingCards: [],  // закрытый набор кандидатов для выбора в раскладе «Одна карта»
+    selectedCandidate: -1,
+    cardRevealed: false,
     question: '',
     history: [],
     lastEntryId: null, // id только что вытянутой записи (для заметок)
@@ -604,6 +607,9 @@
 
   function resetReading() {
     state.cards = [];
+    state.pendingCards = [];
+    state.selectedCandidate = -1;
+    state.cardRevealed = false;
     state.historyRequestId = null;
     state.lastEntryId = null;
     const res = r$('#arcResult'); if (res) res.hidden = true;
@@ -1196,6 +1202,40 @@ ${reading.detail}
     if (!stage) return;
     stage.dataset.deck = state.deck;
     const n = state.cards.length;
+    if (n === 0 && state.pendingCards.length) {
+      stage.innerHTML = `
+        <div class="arc-choice-wrap">
+          <p class="arc-choice-title">Выбери одну карту</p>
+          <p class="arc-choice-sub">Не выбирай долго — нажми на ту, которая первой притянула взгляд.</p>
+          <div class="arc-choice-grid" role="group" aria-label="Закрытые карты для выбора">
+            ${state.pendingCards.map((c, i) => `<button type="button" class="arc-choice-card${i === state.selectedCandidate ? ' is-selected' : ''}" data-choice="${i}" aria-label="Выбрать карту ${i + 1}" aria-pressed="${i === state.selectedCandidate}"><span class="arc-choice-mark">✦</span><span class="arc-choice-number">${String(i + 1).padStart(2, '0')}</span></button>`).join('')}
+          </div>
+          <button type="button" class="arc-cta arc-cta-primary arc-choice-confirm"${state.selectedCandidate < 0 ? ' disabled' : ''}>Открыть выбранную карту</button>
+        </div>`;
+      stage.querySelectorAll('.arc-choice-card').forEach((button) => {
+        button.onclick = () => {
+          state.selectedCandidate = Number(button.dataset.choice);
+          renderCards();
+          tryVibrate(10);
+        };
+      });
+      const confirm = stage.querySelector('.arc-choice-confirm');
+      if (confirm) confirm.onclick = () => {
+        if (state.selectedCandidate < 0) return;
+        const picked = state.pendingCards[state.selectedCandidate];
+        const allowReversed = !NO_REVERSED.has(state.deck);
+        const reversed = allowReversed && Math.random() < 0.30;
+        state.cards = [{
+          ...picked,
+          reversed: reversed ? (picked.reversed || 'Перевёрнутая карта — обратите внимание на скрытые качества.') : false,
+        }];
+        state.pendingCards = [];
+        state.cardRevealed = true;
+        renderCards();
+        void finishDraw();
+      };
+      return;
+    }
     if (n === 0) {
       const isAllDecks = state.deck === 'all';
       const deckLabel = isAllDecks ? 'Все колоды' : DECKS[state.deck].label;
@@ -1722,9 +1762,33 @@ ${reading.detail}
       }
     }
     const t = templateSpread();
-    state.cards = drawN(state.deck === 'all' ? 5 : t.count);
-    const count = state.cards.length;
-    if (!count) return;
+    const count = state.deck === 'all' ? 5 : t.count;
+    if (count === 1) {
+      // Рубашки не должны выдавать перевёрнутое положение. Ориентацию
+      // определяем только после осознанного выбора пользователя.
+      state.pendingCards = drawN(7).map(card => ({ ...card, reversed: false }));
+      if (!state.pendingCards.length) return;
+      state.cards = [];
+    } else {
+      state.cards = drawN(count);
+    }
+    if (state.pendingCards.length) {
+      if (!state.historyRequestId) state.historyRequestId = `tarot-${crypto.randomUUID()}`;
+      trackArc('reading.started', {
+        feature: 'tarot', spread: state.spread, deck: state.deck,
+        cardCount: 1, hasQuestion: Boolean(state.question), paid: false,
+      }, `reading-start:${state.historyRequestId}`);
+      state.lastEntryId = null;
+      renderCards();
+      const stage = r$('#arcStage');
+      stage.classList.add('is-lit');
+      r$('#ctaDraw').disabled = true;
+      r$('#ctaReset').disabled = false;
+      r$('#ctaDraw').textContent = 'Выбери карту';
+      return;
+    }
+    const actualCount = state.cards.length;
+    if (!actualCount) return;
     if (!state.historyRequestId) state.historyRequestId = `tarot-${crypto.randomUUID()}`;
     trackArc('reading.started', {
       feature: 'tarot', spread: state.spread, deck: state.deck,

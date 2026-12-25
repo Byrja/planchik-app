@@ -1315,6 +1315,74 @@
   .arc-mini-card.is-revealed > * { animation: none !important; }
 }
 
+/* ---------- CLOSED CARD CHOICE (one-card spread) ---------- */
+.arc-choice-wrap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+}
+.arc-choice-title {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(20px, 5vw, 26px);
+}
+.arc-choice-sub {
+  max-width: 360px;
+  margin: 0 auto 18px;
+  color: var(--ink-dim);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.arc-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 2.4vw, 14px);
+  align-items: end;
+  padding: 8px 2px 14px;
+}
+.arc-choice-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 200 / 305;
+  padding: 0;
+  border: 1px solid rgba(241,228,196,.72);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 18%, rgba(241,228,196,.48) 18.5% 19.5%, transparent 20% 29%, rgba(241,228,196,.32) 29.5% 30.5%, transparent 31%),
+    repeating-conic-gradient(from 22.5deg at 50% 50%, rgba(241,228,196,.12) 0 12deg, transparent 12deg 24deg),
+    linear-gradient(145deg, #963b34, #702d29);
+  color: #f1e4c4;
+  box-shadow: inset 0 0 0 3px rgba(84,26,23,.46), 0 12px 24px -16px rgba(0,0,0,.8);
+  cursor: pointer;
+  transition: transform .18s ease, filter .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.arc-choice-card::before { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(241,228,196,.68); border-radius: 8px; pointer-events: none; }
+.arc-choice-card:hover { transform: translateY(-5px) rotate(-1deg); border-color: var(--gold-2); }
+.arc-choice-card:active { transform: translateY(-1px) scale(.97); }
+.arc-choice-card.is-selected { transform: translateY(-10px) scale(1.05); border-color: var(--gold-2); box-shadow: 0 16px 30px -12px rgba(212,175,55,.65), inset 0 0 0 3px rgba(212,175,55,.35); }
+.arc-choice-card:not(.is-selected) { filter: saturate(.88); }
+.arc-choice-mark { position: relative; z-index: 1; font-size: clamp(20px, 6vw, 34px); text-shadow: 0 0 16px rgba(241,228,196,.45); }
+.arc-choice-number { position: absolute; z-index: 1; bottom: 10px; font-size: 10px; letter-spacing: 1px; opacity: .8; }
+.arc-choice-confirm { margin: 4px auto 0; min-height: 44px; }
+@media (max-width: 390px) {
+  .arc-choice-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .arc-choice-card { border-radius: 9px; }
+  .arc-choice-card::before { inset: 5px; }
+  .arc-choice-number { bottom: 7px; font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc-choice-card { transition: none; }
+}
+
+/* Не сжимать лицевую карту в горизонтальный баннер. */
+#cardStage { width: min(320px, calc(100vw - 56px)); aspect-ratio: 200 / 305; height: auto; }
+.arc-card-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: inherit; }
+
 /* ---------- INTERPRETATION BLOCKS ---------- */
 .arc-inter-section {
   padding: 18px 0;
